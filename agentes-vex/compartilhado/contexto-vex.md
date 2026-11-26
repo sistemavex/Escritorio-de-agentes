@@ -15,7 +15,23 @@ Sede: Goiânia (GO). Dono: Thiago Siqueira.
 
 - **Sistema VEX**: registros operacionais, RDOs, pendências, ocorrências e evidências.
 - **GoBuilder**: cronogramas, atividades, predecessoras, restrições e avanço.
-- Financeiro/ERP, CRM, compras e canais de marketing: a definir no onboarding.
+- **Financeiro, compras e custos**: dentro do Sistema VEX (contas a pagar, fluxo de caixa, OC/OS, notas, custos), em modo leitura para os agentes que têm o recurso liberado.
+- CRM e canais de marketing: a definir no onboarding.
+
+## Mensagens automáticas do Sistema VEX (não são dos agentes)
+
+O próprio sistema já manda estas mensagens pelo WhatsApp. Os agentes não repetem o conteúdo delas: acrescentam análise, prioridade e responsável.
+
+| Onde | Quando | O quê |
+|---|---|---|
+| Grupo de cada obra | seg a sex, 7h15 | Programação do dia (atividades atrasadas, de hoje e próximas) |
+| Grupo de cada obra | seg a sex, 15h | Materiais pendentes de entrega (sem nº de OC, fornecedor ou preço) |
+| Grupo de cada obra | seg a sex, 16h30 | Fechamento do dia (checklist e regras da obra) |
+| Grupo da OB 44 | seg a sex, 12h | Lembrete do dia (fotos, antecedência, previsão financeira de segunda) |
+| Grupo VEX Pendências | seg a sáb, 7h | Caixa de decisões (na segunda, com o resumo da semana) |
+| Grupo VEX Pendências | segunda, 7h10 | Previsão de pagamentos da semana |
+
+Grupo da obra: nunca leve valores, preços ou nomes de fornecedor para lá.
 
 Situação das integrações: ver `agente.json` de cada um. O Sistema VEX está conectado em modo leitura.
 

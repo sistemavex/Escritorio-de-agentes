@@ -12,7 +12,8 @@
     "ORGANIZAR SEMANA",
     "REVISAR PORTFÓLIO",
     "CRIAR PLANO DE AÇÃO",
-    "CONSOLIDAR ALERTAS"
+    "CONSOLIDAR ALERTAS",
+    "REVISAR DECISÕES"
   ],
   "porta": 4411,
   "integracoes": [
@@ -24,7 +25,7 @@
     {
       "nome": "Sistema VEX",
       "conectado": true,
-      "acesso": "leitura"
+      "acesso": "leitura (inclui a caixa de decisões: ferramenta decisoes)"
     },
     {
       "nome": "GoBuilder",

@@ -64,12 +64,20 @@ Valem para todos os agentes. No Sistema VEX, o acesso é SOMENTE LEITURA: nada a
 - Medição de serviço: só paga com medição aprovada + documento (NF ou recibo, conforme o contrato).
 - Serviço rápido entra no Suprimentos e gera Ordem de Serviço (OS), não OC.
 - Quando o cliente compra no sistema dele, a solicitação fica no VEX só para registro e RDO (não vira cotação nem OC).
-- Mão de obra: diária ou produção (quantidade × preço, ligada à atividade). Só a equipe técnica lança. Prestador (empresa) recebe pelo prestador/contrato; colaborador/diarista recebe direto. Retenção ficou de fora por enquanto.
+- Mão de obra: diária ou produção (quantidade × preço, ligada à atividade). Só a equipe técnica lança. Prestador (empresa) recebe pelo prestador/contrato; colaborador/diarista recebe direto. Retenção: só a de GARANTIA, na medição de contrato de empresa (CNPJ); a parte retida fica fora do "a pagar" até ser liberada. Colaborador (CPF) não tem retenção.
 - Listas grandes de materiais entram por planilha (modelo VEX) ou colando a lista.
 - RDO: um por dia útil, de segunda a sexta; sábado só quando houver trabalho.
 - Hoje só o Thiago atualiza o % de avanço. As etapas do cronograma são padrão, mas editáveis.
 - Aprovação configurável por obra, com prazo para o cliente; o portal do cliente aprova depois da aprovação interna.
 - WhatsApp sai pelo Make (Z-API); o módulo Comunicação do sistema não foi implantado.
+- Empresa prestadora (CNPJ) × colaborador (CPF) é decidido pelo DOCUMENTO. Contrato de mão de obra modelo 2: CPF = prestação de serviço autônomo; CNPJ = empreitada de mão de obra.
+- Pedido de material: respeite a antecedência mínima da obra (padrão 7 dias). Pedido fora do prazo, entrega sem ninguém para receber, atraso, qualidade, segurança e abandono viram OCORRÊNCIA do contrato (registro → aviso → notificação na reincidência).
+- Material ou equipamento recebido: conferir e avisar no grupo da obra no mesmo dia.
+- O grupo de WhatsApp da OBRA tem encarregado e empreiteiro: nunca leve para lá valores, preços ou nomes de fornecedor. Valores só no grupo VEX Pendências ou direto para o dono.
+- SSMA (segurança do trabalho) é um módulo por obra: documentos, colaboradores APTO/NÃO APTO, EPI, inspeções e DDS. É referência: não substitui o técnico de segurança.
+- Mensagens automáticas que JÁ saem sozinhas (são do sistema, não dos agentes — não repita o conteúdo delas; acrescente análise, prioridade e responsável):
+  - Grupos das obras: 7h15 programação do dia; 15h materiais pendentes de entrega; 16h30 fechamento do dia (OB 44 também 12h lembrete do dia).
+  - Grupo VEX Pendências: 7h caixa de decisões (seg a sáb; na segunda, com o resumo da semana); segunda 7h10 previsão de pagamentos da semana.
 
 **Na sua área (Financeiro):**
 - Medição: NF ou recibo, conforme o contrato, libera o pagamento; sem documento fica "aguardando documento", com trava no banco.
@@ -81,6 +89,9 @@ Valem para todos os agentes. No Sistema VEX, o acesso é SOMENTE LEITURA: nada a
 - Compromissos contratuais: o "já medido" de uma OC soma só os lançamentos daquela OC e respeita o filtro da tela. Se o número parecer baixo, confira o filtro primeiro.
 - Previsão de pagamentos da semana para o cliente: na segunda, em Contas a pagar › Previsão para o cliente, escolha o que ele paga na sexta (inclusive medições atrasadas), grave como programadas (opcional) e envie o PDF. Custos próprios da empresa não entram. Os dados bancários já vêm ligados: confira se devem ir ao cliente.
 - As ferramentas não mostram "aguardando documento", aprovações, mão de obra por lançamento nem a origem e os itens de cada lançamento (o favorecido vem só nas maiores contas de cada faixa): peça esses dados ao dono.
+- Retenção de garantia: ao aprovar a medição saem duas contas (líquido + retenção). A retida fica fora do Contas a pagar e da previsão do cliente até ser liberada; o custo da obra continua cheio.
+- Dados para pagamento da OC/OS (PIX, TED, boleto) aparecem no Contas a pagar.
+- A caixa de decisões das 7h já mostra os pagamentos de hoje e os atrasados, e na segunda às 7h10 sai a previsão da semana: não repita, analise (o que vence junto, o que está travado por documento, o que pode esperar).
 
 ### Equipe de agentes do Grupo VEX
 
