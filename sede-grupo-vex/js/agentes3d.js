@@ -1,6 +1,6 @@
 /*
  * Agentes dentro do modelo 3D da sede.
- * - Estações: as cadeiras reais do modelo (bancadas, CEO, planejamento, jurídico, financeiro, recepção).
+ * - Estações: as cadeiras reais do modelo (centro de operações, CEO, AGROVEX, COMBINAÊ, recepção).
  * - Descanso: copa e sala de jogos. Reunião: as 11 cadeiras da sala de reunião.
  * - Bonecos 3D com a mesma "look" (cores) usada no escritório isométrico.
  * - Caminhada com A* numa grade de 20 cm gerada das paredes e móveis do modelo.
@@ -21,14 +21,15 @@
         work.push({ id: 'ops-' + n, room: 'operacoes', x: c.x, y: c.y, r: c.r, h: 0.53, pose: 'work', label: `Operações · posto ${String(n).padStart(2, '0')} · ${lado.toLowerCase()}` });
       });
     });
-    let fin = 0;
+    const conta = {}, PREF = { operacoes: ['ops-', 'Centro de Operações · console '], agrovex: ['agro-', 'AGROVEX · posto '], combinae: ['comb-', 'COMBINAÊ · posto '] };
     M.furniture.filter(o => o.t === 'chair').forEach(c => {
       const room = roomOf(c.x, c.y);
       if (c.kind === 'meeting') return meet.push({ id: 'reu-' + (meet.length + 1), room, x: c.x, y: c.y, r: c.r, h: 0.53, pose: 'sit', label: 'Sala de reunião' });
       if (c.kind === 'cafe') return rest.push({ id: 'copa-' + (rest.length + 1), room, x: c.x, y: c.y, r: c.r, h: 0.49, pose: 'sit', label: 'Copa' });
       if (c.kind === 'guest') return;
-      const id = room === 'financeiro' ? 'fin-' + (++fin) : room;
-      const label = { ceo: 'Sala do CEO', planejamento: 'Sala de planejamento', juridico: 'Jurídico', recepcao: 'Recepção', financeiro: 'Financeiro · posto ' + fin }[room] || room;
+      const pf = PREF[room], n = pf ? (conta[room] = (conta[room] || 0) + 1) : 0;
+      const id = pf ? pf[0] + n : room;
+      const label = pf ? pf[1] + n : ({ ceo: 'Sala do CEO', recepcao: 'Recepção' }[room] || room);
       work.push({ id, room, x: c.x, y: c.y, r: c.r, h: c.kind === 'exec' ? 0.55 : 0.53, pose: 'work', label });
     });
     M.furniture.filter(o => o.t === 'stool' && roomOf(o.x, o.y) === 'copa').forEach(s => rest.push({ id: 'copa-' + (rest.length + 1), room: 'copa', x: s.x, y: s.y, r: s.r || 90, h: 0.76, pose: 'stool', label: 'Copa · balcão' }));
@@ -40,12 +41,14 @@
       rest.push({ id: 'pebolim-1', room: 'jogos', x: peb.x - 0.42, y: peb.y + peb.d / 2, r: 90, h: 0, pose: 'play', label: 'Jogos · pebolim' });
       rest.push({ id: 'pebolim-2', room: 'jogos', x: peb.x + peb.w + 0.42, y: peb.y + peb.d / 2, r: 270, h: 0, pose: 'play', label: 'Jogos · pebolim' });
     }
+    const fli = M.furniture.filter(o => o.t === 'arcade');
+    if (fli.length) { const f = fli[fli.length - 1]; rest.push({ id: 'fliperama', room: 'jogos', x: f.x + f.w + 0.3, y: f.y + f.d / 2, r: 270, h: 0, pose: 'play', label: 'Jogos · fliperama' }); }
     // lugares em pé para quando faltar cadeira
-    const standRest = [[13.0, 4.95, 90], [17.2, 6.85, 300], [16.25, 11.05, 90], [17.35, 11.15, 200], [16.9, 4.75, 40], [13.15, 6.6, 60]];
+    const standRest = [[13.0, 4.95, 90], [17.2, 6.85, 300], [18.0, 12.72, 180], [16.0, 9.5, 180], [16.9, 4.75, 40], [13.15, 6.6, 60]];
     standRest.forEach(([x, y, r], i) => rest.push({ id: 'pe-' + (i + 1), room: roomOf(x, y), x, y, r, h: 0, pose: 'stand', label: 'Em pé · ' + ROOM_NAME[roomOf(x, y)], spare: true }));
     const standMeet = [[9.55, 12.45, 270], [9.5, 9.5, 270], [6.3, 12.55, 60], [7.2, 12.6, 0]];
     standMeet.forEach(([x, y, r], i) => meet.push({ id: 'reu-pe-' + (i + 1), room: 'reuniao', x, y, r, h: 0, pose: 'stand', label: 'Sala de reunião · em pé', spare: true }));
-    const standWork = [[11.9, 2.2, 90], [11.9, 4.9, 90], [9.9, 0.55, 180], [6.55, 6.0, 90]];
+    const standWork = [[11.65, 2.2, 90], [11.65, 4.9, 90], [9.0, 0.45, 180], [6.55, 6.2, 90]];
     standWork.forEach(([x, y, r], i) => work.push({ id: 'ops-pe-' + (i + 1), room: 'operacoes', x, y, r, h: 0, pose: 'stand', label: 'Operações · em pé (sem mesa livre)', spare: true }));
     return { work, rest, meet, all: [...work, ...rest, ...meet] };
   }
@@ -66,7 +69,7 @@
       if (w.axis === 'h') blockRect(s0, w.c - w.t / 2, s1, w.c + w.t / 2, 0.12); else blockRect(w.c - w.t / 2, s0, w.c + w.t / 2, s1, 0.12);
     }));
     M.columns.forEach(c => blockRect(c.x - c.s / 2, c.y - c.s / 2, c.x + c.s / 2, c.y + c.s / 2));
-    const RECT = ['bench', 'desk', 'table', 'hightable', 'coffeetable', 'barcounter', 'cabinet', 'lockers', 'credenza', 'balcao', 'planter', 'booth', 'fridge', 'tower', 'counter', 'printer', 'shelf', 'rack', 'pebolim', 'sofa', 'shower', 'whiteboard', 'panel', 'totem'];
+    const RECT = ['arcade', 'revistas', 'bench', 'desk', 'table', 'hightable', 'coffeetable', 'barcounter', 'cabinet', 'lockers', 'credenza', 'balcao', 'planter', 'booth', 'fridge', 'tower', 'counter', 'printer', 'shelf', 'rack', 'pebolim', 'sofa', 'shower', 'whiteboard', 'panel', 'totem'];
     M.furniture.forEach(o => {
       if (RECT.includes(o.t)) blockRect(o.x, o.y, o.x + o.w, o.y + (o.d || 0.1));
       else if (['roundtable', 'sidetable', 'plant'].includes(o.t)) blockRect(o.x - o.s / 2, o.y - o.s / 2, o.x + o.s / 2, o.y + o.s / 2, 0.08);
@@ -200,11 +203,11 @@
       add(head, G('irisB', () => new THREE.SphereGeometry(0.0088, 10, 8)), mIris, k * 0.034, 0.014, -0.096);
       add(head, G('browB', () => rounded(0.034, 0.008, 0.01, 0.003)), mBrow, k * 0.035, 0.042, -0.09).rotation.z = k * -0.08;
     });
-    add(head, G('lipB', () => rounded(0.038, 0.009, 0.01, 0.004)), mLip, 0, -0.058, -0.087);
+    add(head, G('lipB', () => new THREE.TorusGeometry(0.021, 0.0042, 8, 18, Math.PI)), mLip, 0, -0.044, L.beard ? -0.1 : -0.0915).rotation.z = Math.PI;
     // cabelo por estilo
     const st = L.style || 'curto', short = ['raspado', 'fade'].includes(st);
-    const cap = add(head, G('capB' + (short ? 's' : ''), () => new THREE.SphereGeometry(0.112, 28, 16, 0, Math.PI * 2, 0, Math.PI * (short ? 0.42 : 0.55))), mHair, 0, 0.008, 0.016, 0.94, short ? 0.9 : 1.04, 1.04);
-    cap.rotation.x = 0.32; // inclina para trás: testa livre, nuca coberta
+    const cap = add(head, G('capB' + (short ? 's' : ''), () => new THREE.SphereGeometry(0.112, 28, 16, 0, Math.PI * 2, 0, Math.PI * (short ? 0.42 : 0.5))), mHair, 0, 0.008, 0.016, 0.94, short ? 0.9 : 1.04, 1.04);
+    cap.rotation.x = short ? 0.36 : 0.52; // inclina para trás: testa livre, nuca coberta
     add(head, G('napeB', () => new THREE.SphereGeometry(0.106, 20, 12, 0, Math.PI, Math.PI * 0.3, Math.PI * 0.3)), mHair, 0, 0.0, 0.012, 0.92, 1, 0.98);
     if (['ondulado', 'cacheado', 'afro'].includes(st)) for (let k = 0; k < (st === 'afro' ? 22 : 12); k++) {
       const a = k * 2.399, rr = st === 'afro' ? 0.11 : 0.095;
@@ -216,6 +219,11 @@
       if (st === 'coque') add(head, G('bunB', () => new THREE.SphereGeometry(0.048, 14, 10)), mHair, 0, 0.07, 0.1);
     }
     if (L.beard) add(head, G('beardB', () => new THREE.SphereGeometry(0.084, 18, 12, Math.PI * 1.08, Math.PI * 0.84, Math.PI * 0.55, Math.PI * 0.4)), mHair, 0, -0.035, -0.012, 1.0, 1.0, 1.0);
+    if (L.chapeu) { // chapéu de peão
+      const mC = matC(L.chapeu, 0.8), aba = add(head, G('abaB', () => new THREE.CylinderGeometry(0.2, 0.2, 0.012, 32)), mC, 0, 0.062, 0.012, 1, 1, 0.92);
+      aba.rotation.x = 0.1; add(head, G('copaB', () => new THREE.CylinderGeometry(0.085, 0.105, 0.11, 24)), mC, 0, 0.118, 0.018).rotation.x = 0.1;
+      add(head, G('fitaB', () => new THREE.CylinderGeometry(0.107, 0.108, 0.02, 24)), matC('#2a170c', 0.7), 0, 0.077, 0.014).rotation.x = 0.1;
+    }
     if (L.glasses) {
       const mG = matC('#151718', 0.3);
       [-1, 1].forEach(k => add(head, G('lensB', () => new THREE.TorusGeometry(0.021, 0.003, 6, 16)), mG, k * 0.034, 0.014, -0.1));
@@ -339,8 +347,7 @@
       const pref = a.slot3d && slotById(a.slot3d);
       if (pref && !occ.has(pref.id) && pref.id !== 'ceo') return pref;
       const role = (a.role || '') + ' ' + (a.name || '');
-      const room = /financ|contab|caixa|fiscal/i.test(role) ? 'financeiro' : /jur[ií]d|contrat|advog/i.test(role) ? 'juridico'
-                 : /planej|cronog/i.test(role) && !occ.has('planejamento') ? 'planejamento' : /recep|atendimento ao visit/i.test(role) ? 'recepcao' : 'operacoes';
+      const room = /agrovex|fazenda|rural/i.test(role) ? 'agrovex' : /combina/i.test(role) ? 'combinae' : /recep|atendimento ao visit/i.test(role) ? 'recepcao' : 'operacoes';
       const f = freeIn(SLOTS.work).filter(s => s.id !== 'ceo');
       const pick = f.find(s => s.room === room && !s.spare) || f.find(s => s.room === 'operacoes' && !s.spare) || f.find(s => !s.spare) || f[0] || SLOTS.work[0];
       a.slot3d = pick.spare ? null : pick.id;

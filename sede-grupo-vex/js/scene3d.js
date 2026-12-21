@@ -147,7 +147,12 @@
       const im = new Image(); im.onload = () => { IMGS[k] = im; res(); }; im.onerror = () => res(); im.src = LOGOS[k];
     })));
   }
-  function drawLogo(g, key, x, y, size) { const im = logoImg(key); if (im) g.drawImage(im, x, y, size, size); }
+  function drawLogo(g, key, x, y, w, h) {
+    const im = logoImg(key); if (!im) return; if (h === undefined) h = w;
+    const k = Math.min(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
+    g.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  }
+  const MARCAS = () => (M.eco && M.eco.logos) || [];
 
   function ui(w, h) { const c = cnv(w, h), g = c.getContext('2d'); g.fillStyle = '#0d1315'; g.fillRect(0, 0, w, h); return { c, g }; }
   function header(g, w, title, sub) {
@@ -248,7 +253,7 @@
   function totemTex() {
     const W = 540, H = 960, c = cnv(W, H), g = c.getContext('2d');
     g.fillStyle = '#0d1315'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, 300); drawLogo(g, 'vex-view', W / 2 - 140, 10, 280);
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, 300); drawLogo(g, 'vex-view', W / 2 - 200, 24, 400, 250);
     // malha de voo / mapa aéreo esquemático (não é obra real)
     g.strokeStyle = 'rgba(42,138,143,0.55)'; g.lineWidth = 1;
     for (let x = 20; x < W; x += 40) { g.beginPath(); g.moveTo(x, 330); g.lineTo(x, 760); g.stroke(); }
@@ -265,21 +270,20 @@
     drawLogo(g, 'grupo-vex', 90, 120, 420);
     g.fillStyle = '#1d2124'; g.font = `800 64px ${FONT_D}`; g.fillText('UM ECOSSISTEMA,', 600, 300); g.fillText('UM PADRÃO.', 600, 380);
     g.fillStyle = '#1f5e63'; g.fillRect(600, 420, 140, 6);
-    g.font = `500 28px ${FONT_M}`; g.fillStyle = '#4b5355'; g.fillText('planejar · gerir · executar · enxergar', 600, 480);
-    ['sistema-vex', 'eap-goiania', 'vexor-engenharia', 'vex-view'].forEach((k, i) => drawLogo(g, k, 120 + i * 360, 600, 260));
+    g.font = `500 28px ${FONT_M}`; g.fillStyle = '#4b5355'; g.fillText('planejar · executar · enxergar · controlar · conectar · publicar', 600, 480);
+    MARCAS().forEach((k, i, l) => { const w = 1400 / l.length; drawLogo(g, k, 100 + i * w + 14, 620, w - 28, 170); });
     return mkTex(c);
   }
   function ceoScreenTex() {
     const W = 1280, H = 720, { c, g } = ui(W, H), r = rng(77);
     header(g, W, 'PAINEL EXECUTIVO · GRUPO VEX', 'visão do ecossistema');
-    ['sistema-vex', 'eap-goiania', 'vexor-engenharia', 'vex-view'].forEach((k, i) => {
-      const x = 30 + i * 310;
-      g.fillStyle = '#ffffff'; g.fillRect(x, 100, 290, 160); drawLogo(g, k, x + 75, 105, 150);
-      g.fillStyle = '#121c1f'; g.fillRect(x, 270, 290, 360);
-      for (let j = 0; j < 4; j++) {
-        const y = 320 + j * 80, v = 0.25 + r() * 0.7;
-        g.fillStyle = '#7b8f91'; g.font = `500 17px ${FONT_M}`; g.fillText(['indicador A', 'indicador B', 'indicador C', 'indicador D'][j], x + 18, y - 14);
-        g.fillStyle = '#1d2a2d'; g.fillRect(x + 18, y, 254, 14); g.fillStyle = j === 2 ? '#d9601f' : C_P; g.fillRect(x + 18, y, 254 * v, 14);
+    [...MARCAS(), ...(M.eco.produto ? [M.eco.produto] : [])].forEach((k, i) => {
+      const x = 24 + (i % 4) * 310, y0 = 92 + Math.floor(i / 4) * 296;
+      g.fillStyle = '#ffffff'; g.fillRect(x, y0, 296, 130); drawLogo(g, k, x + 20, y0 + 12, 256, 106);
+      g.fillStyle = '#121c1f'; g.fillRect(x, y0 + 134, 296, 146);
+      for (let j = 0; j < 3; j++) {
+        const y = y0 + 166 + j * 42, v = 0.25 + r() * 0.7;
+        g.fillStyle = '#1d2a2d'; g.fillRect(x + 18, y, 260, 16); g.fillStyle = j === 2 ? '#d9601f' : C_P; g.fillRect(x + 18, y, 260 * v, 16);
       }
     });
     illus(g, W, H);
@@ -290,7 +294,7 @@
     g.fillStyle = '#10181a'; g.fillRect(0, 0, W, H);
     g.font = `800 92px ${FONT_D}`; g.fillStyle = '#d9601f'; g.textAlign = 'center'; g.fillText('VEX CUP', W / 2, 200);
     g.font = `500 30px ${FONT_M}`; g.fillStyle = '#9fb1b2'; g.fillText('torneio interno de pebolim', W / 2, 250);
-    g.font = `700 64px ${FONT_D}`; g.fillStyle = '#e8eeee'; g.fillText('OPERAÇÕES  3 × 2  FINANCEIRO', W / 2, 420);
+    g.font = `700 64px ${FONT_D}`; g.fillStyle = '#e8eeee'; g.fillText('OPERAÇÕES  3 × 2  COMBINAÊ', W / 2, 420);
     g.font = `500 26px ${FONT_M}`; g.fillStyle = '#7fa6a8'; g.fillText('próxima rodada: sexta, 17h30', W / 2, 500);
     return mkTex(c);
   }
@@ -350,6 +354,62 @@
     });
     g.font = `500 30px ${FONT_M}`; g.fillStyle = '#c8561a'; g.fillText('→', (us[0] + us[1]) / 2 * W, 280); g.fillText('→', (us[1] + us[2]) / 2 * W, 280); g.fillText('→', (us[2] + us[3]) / 2 * W, 280);
     const t = mkTex(c); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+  }
+  function fotoTex(k, legenda) { // foto real da obra com a etapa na legenda
+    const im = IMGS[k], c = cnv(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const f = g.createLinearGradient(0, im.height * 0.7, 0, im.height); f.addColorStop(0, 'rgba(6,11,15,0)'); f.addColorStop(1, 'rgba(6,11,15,.85)'); g.fillStyle = f; g.fillRect(0, 0, im.width, im.height);
+    g.font = '800 ' + Math.round(im.height * 0.08) + 'px ' + FONT_D; g.fillStyle = '#fff'; g.fillText(legenda, im.width * 0.04, im.height * 0.94); return mkTex(c);
+  }
+  function letreiroTex(it) {
+    const W = 2048, H = Math.max(64, Math.round(W * (it.z1 - it.z0) / (it.a1 - it.a0))), c = cnv(W, H), g = c.getContext('2d');
+    let f = Math.round(H * 0.72); g.textAlign = 'center'; g.textBaseline = 'middle';
+    do { g.font = `800 ${f}px ${FONT_D}`; f -= 4; } while (g.measureText(it.texto).width > W * 0.96 && f > 20);
+    g.shadowColor = it.cor || '#fff'; g.shadowBlur = H * 0.1; g.fillStyle = it.cor || '#ffffff'; g.fillText(it.texto, W / 2, H / 2 + H * 0.03);
+    const t = mkTex(c); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; return t;
+  }
+  function dardosTex() {
+    const S = 512, c = cnv(S, S), g = c.getContext('2d'), R = S / 2;
+    g.translate(R, R);
+    const anel = (r, a, b) => { for (let i = 0; i < 20; i++) { g.fillStyle = i % 2 ? a : b; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, (i - 0.5) * Math.PI / 10, (i + 0.5) * Math.PI / 10); g.fill(); } };
+    g.fillStyle = '#16191b'; g.beginPath(); g.arc(0, 0, R - 2, 0, 7); g.fill();
+    anel(R * 0.82, '#2b2f31', '#efe6cf'); anel(R * 0.8, '#b5402a', '#1f7a4d'); anel(R * 0.74, '#2b2f31', '#efe6cf'); anel(R * 0.5, '#b5402a', '#1f7a4d'); anel(R * 0.44, '#2b2f31', '#efe6cf');
+    g.fillStyle = '#1f7a4d'; g.beginPath(); g.arc(0, 0, R * 0.1, 0, 7); g.fill(); g.fillStyle = '#b5402a'; g.beginPath(); g.arc(0, 0, R * 0.045, 0, 7); g.fill();
+    return mkTex(c);
+  }
+  function fazendaTex() {
+    const W = 1280, H = 720, { c, g } = ui(W, H), r = rng(31);
+    g.fillStyle = '#0a2118'; g.fillRect(0, 0, W, H); g.fillStyle = '#0c3b29'; g.fillRect(0, 0, W, 78); g.fillStyle = '#f07a1c'; g.fillRect(0, 74, W, 5);
+    g.font = `700 34px ${FONT_D}`; g.fillStyle = '#fff'; g.fillText('AGROVEX · FAZENDA', 30, 50);
+    ['REBANHO', 'PRODUÇÃO DE LEITE', 'LAVOURA', 'EQUIPE'].forEach((t, i) => {
+      const x = 30 + i * 310; g.fillStyle = '#113a2a'; g.fillRect(x, 110, 290, 170); g.font = `600 21px ${FONT_M}`; g.fillStyle = '#a9d3bd'; g.fillText(t, x + 18, 150);
+      g.fillStyle = '#1b5a40'; g.fillRect(x + 18, 225, 254, 18); g.fillStyle = i % 2 ? '#f07a1c' : '#5fd08f'; g.fillRect(x + 18, 225, 254 * (0.4 + r() * 0.5), 18);
+    });
+    g.strokeStyle = '#5fd08f'; g.lineWidth = 6; g.beginPath(); for (let i = 0; i <= 30; i++) { const x = 40 + i * 40, y = 560 - Math.sin(i / 4) * 40 - i * 4 - r() * 24; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; for (let y = 340; y < 660; y += 64) { g.beginPath(); g.moveTo(30, y); g.lineTo(W - 30, y); g.stroke(); }
+    g.font = `600 16px ${FONT_M}`; g.fillStyle = 'rgba(255,200,150,.9)'; g.textAlign = 'right'; g.fillText('DADOS ILUSTRATIVOS', W - 24, H - 18); return mkTex(c);
+  }
+  function combinaeTex() {
+    const W = 1280, H = 726, c = cnv(W, H), g = c.getContext('2d');
+    g.fillStyle = '#f7fafa'; g.fillRect(0, 0, W, H); drawLogo(g, 'combinae', 60, 34, 360, 90);
+    g.fillStyle = '#0b1214'; g.font = `800 66px ${FONT_D}`; g.fillText('Precisou de um serviço?', 60, 232); g.fillStyle = '#00717a'; g.fillText('Encontre quem faz.', 60, 308);
+    g.fillStyle = '#fff'; g.strokeStyle = '#c9d6d8'; g.lineWidth = 3; g.beginPath(); g.roundRect(60, 350, 780, 84, 16); g.fill(); g.stroke(); g.fillStyle = '#8a999c'; g.font = `500 30px ${FONT_M}`; g.fillText('Eletricista, pintura, reboco…', 92, 402);
+    g.fillStyle = '#004e5a'; g.beginPath(); g.roundRect(860, 350, 230, 84, 16); g.fill(); g.fillStyle = '#fff'; g.font = `700 32px ${FONT_D}`; g.fillText('Buscar', 918, 403);
+    ['Pedreiro', 'Eletricista', 'Pintor', 'Encanador'].forEach((t, i) => { const x = 60 + i * 292; g.fillStyle = '#e4f1f2'; g.beginPath(); g.roundRect(x, 480, 272, 190, 18); g.fill(); g.fillStyle = '#00717a'; g.beginPath(); g.arc(x + 136, 548, 38, 0, 7); g.fill(); g.fillStyle = '#0b1214'; g.textAlign = 'center'; g.font = `700 28px ${FONT_D}`; g.fillText(t, x + 136, 634); g.textAlign = 'left'; });
+    return mkTex(c);
+  }
+  function painelTex(titulo, sub, linhas, funil) {
+    const W = 1280, H = 720, { c, g } = ui(W, H), r = rng(titulo.length * 7); header(g, W, titulo, sub);
+    linhas.forEach((t, i) => {
+      const y = 130 + i * 100, v = funil ? 1 - i * 0.17 : 0.25 + r() * 0.65; g.font = `600 24px ${FONT_M}`; g.fillStyle = '#c6d4d4'; g.fillText(t, 40, y + 34);
+      const x0 = 420, w = (W - x0 - 50) * v; g.fillStyle = '#1a272a'; g.fillRect(x0, y, W - x0 - 50, 50); g.fillStyle = [C_P, C_OK, C_P, C_WARN, C_BAD][i % 5]; g.fillRect(funil ? x0 + (W - x0 - 50 - w) / 2 : x0, y, w, 50);
+    });
+    illus(g, W, H); return mkTex(c);
+  }
+  function arcadeTex(cor) {
+    const c = cnv(256, 200), g = c.getContext('2d'), r = rng(cor % 97); g.fillStyle = '#05070c'; g.fillRect(0, 0, 256, 200);
+    for (let i = 0; i < 50; i++) { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(r() * 256, r() * 200, 2, 2); }
+    ['#ff8a3c', '#7fe3ec', '#5fd08f'].forEach((k, l) => { for (let i = 0; i < 7; i++) { g.fillStyle = k; g.fillRect(28 + i * 29, 30 + l * 26, 18, 12); g.clearRect(34 + i * 29, 36 + l * 26, 6, 3); } });
+    g.fillStyle = '#fff'; g.fillRect(118, 168, 22, 10); g.fillRect(126, 160, 6, 8); g.font = '700 18px monospace'; g.fillText('VEX 2027', 84, 20); return mkTex(c);
   }
   function signTex(text) {
     const W = 512, H = 180, c = cnv(W, H), g = c.getContext('2d');
@@ -621,7 +681,7 @@
   }
   function armchair3D(o) {
     const room = roomAt(o.x, o.y).id;
-    const mat = room === 'ceo' ? MAT.leather : (room === 'jogos' ? MAT.orange : MAT.fabricPetrol);
+    const mat = room === 'ceo' ? MAT.leather : room === 'combinae' ? MAT.fabricPetrol : (room === 'jogos' ? MAT.orange : MAT.fabricPetrol);
     const g = group(o.x, o.y, o.r);
     rbox(-0.37, -0.36, 0.37, 0.36, 0.16, 0.44, mat, g, 0.06);
     rbox(-0.38, 0.18, 0.38, 0.38, 0.4, 0.82, mat, g, 0.07);
@@ -666,6 +726,11 @@
       box(o.x + o.w * 0.62, o.y + 0.3, o.x + o.w - 0.08, o.y + o.d - 0.3, 0.32, z - 0.03, MAT.oak);
     } else {
       [[o.x + 0.03, o.y + 0.03], [o.x + o.w - 0.07, o.y + 0.03], [o.x + 0.03, o.y + o.d - 0.07], [o.x + o.w - 0.07, o.y + o.d - 0.07]].forEach(([x, y]) => box(x, y, x + 0.04, y + 0.04, 0, z - 0.03, MAT.steel));
+    }
+    if (o.console) { // console do centro de operações: frente fechada com filete de luz
+      box(o.x + o.w - 0.05, o.y, o.x + o.w, o.y + o.d, 0.04, z - 0.03, MAT.lacquerGraph);
+      box(o.x + o.w, o.y + 0.04, o.x + o.w + 0.006, o.y + o.d - 0.04, 0.6, 0.625, MAT.ledTurquesa).castShadow = false;
+      box(o.x + 0.24, o.y + o.d / 2 - 0.24, o.x + 0.4, o.y + o.d / 2 + 0.24, z, z + 0.015, MAT.steelSoft);
     }
     // monitores na borda oposta ao usuário, voltados para ele
     const n = o.mon || 0, r = o.r || 0;
@@ -732,7 +797,7 @@
         case 'hightable': box(o.x, o.y, o.x + o.w, o.y + o.d, 1.02, 1.06, MAT.oak); box(o.x + 0.2, o.y + 0.2, o.x + o.w - 0.2, o.y + 0.26, 0, 1.02, MAT.steel); box(o.x + 0.2, o.y + o.d - 0.26, o.x + o.w - 0.2, o.y + o.d - 0.2, 0, 1.02, MAT.steel); break;
         case 'stool': cyl(o.x, o.y, 0.72, 0.76, 0.18, MAT.oak); cyl(o.x, o.y, 0.02, 0.72, 0.02, MAT.steel); cyl(o.x, o.y, 0, 0.02, 0.2, MAT.steel); break;
         case 'barcounter': box(o.x, o.y, o.x + o.w, o.y + o.d, 1.02, 1.06, MAT.oak); box(o.x + o.w - 0.06, o.y + 0.1, o.x + o.w - 0.02, o.y + o.d - 0.1, 0, 1.02, MAT.steel); break;
-        case 'rug': box(o.x, o.y, o.x + o.w, o.y + o.d, 0.002, 0.012, roomAt(o.x + 0.1, o.y + 0.1).id === 'jogos' ? MAT.rugGraph : MAT.rugWool).castShadow = false; break;
+        case 'rug': box(o.x, o.y, o.x + o.w, o.y + o.d, 0.002, 0.012, o.cor !== undefined ? std({ color: new THREE.Color(o.cor).convertSRGBToLinear(), roughness: 1 }) : roomAt(o.x + 0.1, o.y + 0.1).id === 'jogos' ? MAT.rugGraph : MAT.rugWool).castShadow = false; break;
         case 'sofa': {
           const g = MAT.fabricGraph;
           rbox(o.x, o.y, o.x + o.w, o.y + o.d, 0.15, 0.44, g, null, 0.06);
@@ -766,7 +831,7 @@
           break;
         }
         case 'panel': {
-          const pm = o.mat === 'concretePanel' ? MAT.concreteObj : (o.mat === 'ripado' || o.mat === 'oakPanel') ? MAT.oak : MAT.lacquer;
+          const pm = o.mat === 'grafite' ? MAT.steelSoft : o.mat === 'petroleo' ? MAT.feltPlain : o.mat === 'concretePanel' ? MAT.concreteObj : (o.mat === 'ripado' || o.mat === 'oakPanel') ? MAT.oak : MAT.lacquer;
           box(o.x, o.y, o.x + o.w, o.y + o.d, 0.02, o.h, pm);
           // pés metálicos discretos
           const ax = o.w > o.d;
@@ -830,6 +895,24 @@
           cyl(o.x + o.w / 2, o.y + o.d - 0.12, 2.0, 2.02, 0.12, MAT.chrome); box(o.x + o.w / 2 - 0.01, o.y + o.d - 0.12, o.x + o.w / 2 + 0.01, o.y + o.d - 0.02, 2.0, 2.3, MAT.chrome);
           break;
         }
+        case 'arcade': { // olha para leste
+          const cor = std({ color: new THREE.Color(o.cor).convertSRGBToLinear(), roughness: 0.5 });
+          box(o.x, o.y, o.x + 0.55, o.y + o.d, 0, 0.95, MAT.steelSoft); box(o.x, o.y, o.x + 0.3, o.y + o.d, 0.95, 1.78, MAT.steelSoft);
+          box(o.x, o.y - 0.012, o.x + 0.5, o.y, 0, 1.78, cor); box(o.x, o.y + o.d, o.x + 0.5, o.y + o.d + 0.012, 0, 1.78, cor);
+          box(o.x, o.y, o.x + 0.48, o.y + o.d, 1.56, 1.8, cor); box(o.x + 0.48, o.y + 0.04, o.x + 0.486, o.y + o.d - 0.04, 1.6, 1.76, MAT.lightWarm).castShadow = false;
+          box(o.x + 0.3, o.y, o.x + o.w, o.y + o.d, 0.9, 0.98, MAT.steel);
+          const tl = new THREE.Mesh(new THREE.PlaneGeometry(o.d - 0.1, 0.5), basicTexMat(arcadeTex(o.cor))); tl.rotation.y = Math.PI / 2; tl.position.set(o.x + 0.305, 1.26, o.y + o.d / 2); groups.main.add(tl);
+          cyl(o.x + 0.56, o.y + 0.18, 0.98, 1.08, 0.012, MAT.chrome); cyl(o.x + 0.56, o.y + 0.18, 1.08, 1.12, 0.026, MAT.orange);
+          [0, 1, 2].forEach(k => cyl(o.x + 0.52 + (k % 2) * 0.05, o.y + 0.36 + k * 0.07, 0.98, 0.995, 0.02, k === 1 ? MAT.orange : MAT.led));
+          break;
+        }
+        case 'revistas': { // expositor da Avesso (frente para o norte)
+          for (let k = 0; k < 3; k++) box(o.x, o.y + 0.06 + k * 0.07, o.x + o.w, o.y + 0.09 + k * 0.07, 0.35 + k * 0.32, 0.38 + k * 0.32, MAT.oak);
+          box(o.x, o.y + o.d - 0.04, o.x + o.w, o.y + o.d, 0, o.h, MAT.steelSoft);
+          const im = IMGS['capa-avesso']; if (im) { const t = new THREE.Texture(im); t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; const mt = new THREE.MeshBasicMaterial({ map: t, toneMapped: false, color: 0xe8e8e8, side: THREE.DoubleSide });
+            for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.19 * im.height / im.width), mt); p.rotation.y = Math.PI; p.rotation.x = 0.18; p.position.set(o.x + 0.13 + i * 0.23, 0.51 + k * 0.32, o.y + 0.075 + k * 0.07); groups.main.add(p); } }
+          break;
+        }
         case 'pebolim': {
           box(o.x, o.y, o.x + o.w, o.y + o.d, 0.62, 0.92, MAT.oak);
           box(o.x + 0.04, o.y + 0.04, o.x + o.w - 0.04, o.y + o.d - 0.04, 0.85, 0.921, MAT.field);
@@ -853,6 +936,7 @@
     M.wallItems.forEach(it => {
       if (it.kind === 'finish') {
         const tiles = { porcelainWall: [MAT.porcelain, [0.6, 1.2]], ripado: [MAT.ripadoMat, [0.6, 2.4]], concretePanel: [MAT.concretePanelMat, [1.2, 2.4]], oakPanel: [MAT.oakPanelMat, [0.6, 2.4]], felt: [MAT.feltPetrol, [0.5, 0.5]], supergrafico: [MAT.superMat, null], tile: [MAT.tileMat, [0.6, 0.6]] };
+        if (it.mat === 'cor') { wallPlane(it, std({ color: new THREE.Color(it.cor).convertSRGBToLinear(), roughness: 0.75 }), { off: 0.004 }); return; }
         const [mat, tile] = tiles[it.mat];
         if (it.mat === 'felt') { wallPlane(it, MAT.feltPlain, { depth: 0.025 }); wallPlane(it, MAT.feltPetrol, { tile: [0.6, 0.6], off: 0.026 }); }
         else if (tile) wallPlane(it, mat, { tile, off: 0.02 }); else wallPlane(it, mat, { off: 0.004 });
@@ -870,9 +954,22 @@
         // logo oficial: PNG original, proporção 1:1 preservada, sem recolorir (material não iluminado)
         const lt = new THREE.Texture(IMGS[it.logo]); lt.encoding = THREE.sRGBEncoding; lt.anisotropy = 8; lt.needsUpdate = true;
         const mat = new THREE.MeshBasicMaterial({ map: lt, transparent: true, toneMapped: false });
-        const size = Math.min(it.a1 - it.a0, it.z1 - it.z0) - pad * 2;
+        const im = IMGS[it.logo], bw = (it.a1 - it.a0) * (lb ? 0.84 : 1) - pad * 2, bh = (it.z1 - it.z0) * (lb ? 0.84 : 1) - pad * 2;
+        const k = Math.min(bw / im.width, bh / im.height), lw = im.width * k, lh = im.height * k;
         const mid = (it.a0 + it.a1) / 2, zc = (it.z0 + it.z1) / 2;
-        wallPlane({ ...it, a0: mid - size / 2, a1: mid + size / 2, z0: zc - size / 2, z1: zc + size / 2 }, mat, { off: (lb ? 0.08 : 0.018) + 0.002 });
+        wallPlane({ ...it, a0: mid - lw / 2, a1: mid + lw / 2, z0: zc - lh / 2, z1: zc + lh / 2 }, mat, { off: (lb ? 0.08 : 0.018) + 0.002 });
+      } else if (it.kind === 'texto') {
+        const m = wallPlane(it, new THREE.MeshBasicMaterial({ map: letreiroTex(it), transparent: true, toneMapped: false, depthWrite: false }), { off: 0.012 }); m.receiveShadow = false;
+      } else if (it.kind === 'quadro' || it.kind === 'recorte') {
+        const im = IMGS[it.img]; if (!im) return;
+        const t = new THREE.Texture(im); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true;
+        const bw = it.a1 - it.a0, bh = it.z1 - it.z0, k = Math.min(bw / im.width, bh / im.height), lw = im.width * k, lh = im.height * k, mid = (it.a0 + it.a1) / 2;
+        const zc = it.kind === 'recorte' ? it.z0 + lh / 2 : (it.z0 + it.z1) / 2;
+        const area = { ...it, a0: mid - lw / 2, a1: mid + lw / 2, z0: zc - lh / 2, z1: zc + lh / 2 };
+        if (it.kind === 'quadro') wallPlane({ ...area, a0: area.a0 - 0.035, a1: area.a1 + 0.035, z0: area.z0 - 0.035, z1: area.z1 + 0.035 }, MAT.steel, { depth: 0.035 });
+        wallPlane(area, new THREE.MeshBasicMaterial({ map: t, transparent: it.kind === 'recorte', alphaTest: it.kind === 'recorte' ? 0.4 : 0, side: it.kind === 'recorte' ? THREE.DoubleSide : THREE.FrontSide, toneMapped: false, color: 0xf2f2f2 }), { off: 0.037 });
+      } else if (it.kind === 'dardos') {
+        wallPlane(it, new THREE.MeshBasicMaterial({ map: dardosTex(), transparent: true, toneMapped: false }), { off: 0.03 });
       } else if (it.kind === 'screen') {
         wallPlane(it, MAT.screenOff, { depth: 0.035 });
         const t = it.content === 'totem' ? SCREENS.totem : SCREENS[it.content];
@@ -885,7 +982,7 @@
           const px = it.face === 'S' || it.face === 'N' ? a : it.p + nx * 0.015, py = it.face === 'S' || it.face === 'N' ? it.p + nz * 0.015 : a;
           const c = cyl(px, py, it.z1, M.H, 0.0025, MAT.steel, null, 6); c.castShadow = false;
         });
-        const t = it.content === 'planta' ? plan : frameTex(it.stage);
+        const t = it.content === 'planta' ? plan : it.img && IMGS[it.img] ? fotoTex(it.img, it.stage) : frameTex(it.stage);
         wallPlane({ ...it, a0: it.a0 + 0.03, a1: it.a1 - 0.03, z0: it.z0 + 0.03, z1: it.z1 - 0.03 }, std({ map: t, roughness: 0.5, color: 0xffffff }), { off: 0.031 });
       } else if (it.kind === 'board') {
         wallPlane(it, MAT.alu, { depth: 0.025 });
@@ -915,6 +1012,7 @@
     box(6.0, 3.55, 12.1, 3.75, H - 0.2, H - 0.14, MAT.steel, C);
     // baffles acústicos em feltro sobre as bancadas
     M.furniture.filter(o => o.t === 'bench').forEach(b => { for (let y = b.y + 0.45; y < b.y + b.d; y += 1.05) box(b.x - 0.1, y - 0.015, b.x + b.w + 0.1, y + 0.015, H - 0.5, H - 0.08, MAT.feltPetrol, C); });
+    if (M.furniture.some(o => o.console)) for (let y = 1.2; y < 5.8; y += 0.9) box(6.9, y - 0.015, 10.9, y + 0.015, H - 0.34, H - 0.06, MAT.feltPetrol, C);
     // nuvens acústicas na recepção e jogos
     box(0.6, 9.2, 5.0, 12.6, H - 0.12, H - 0.08, MAT.feltGraph, C);
     // luminárias lineares
@@ -988,9 +1086,12 @@
     MAT.ripadoMat = std({ color: 0xffffff, map: TX.ripado, bumpMap: TX.ripadoBump, bumpScale: 0.015, roughness: 0.6 });
     MAT.concretePanelMat = std({ color: 0xffffff, map: TX.concretePanel, roughness: 0.85 });
     MAT.oakPanelMat = std({ color: 0xffffff, map: TX.oakPanel, roughness: 0.6 });
+    MAT.ledTurquesa = new THREE.MeshBasicMaterial({ color: 0x4fe0ea, toneMapped: false });
     MAT.tileMat = std({ color: 0xffffff, map: TX.tile, roughness: 0.2 });
     const sg = M.wallItems.find(x => x.mat === 'supergrafico'); MAT.superMat = std({ map: supergraficoTex(sg ? sg.a1 - sg.a0 : 4.05), roughness: 0.85 });
-    SCREENS = { totem: totemTex(), reuniao: slideTex(), ceo: ceoScreenTex(), tv: tvTex() };
+    SCREENS = { totem: totemTex(), reuniao: slideTex(), ceo: ceoScreenTex(), tv: tvTex(), fazenda: fazendaTex(), combinae: combinaeTex(),
+      crm: painelTex('COMERCIAL · CRM', 'Lola', ['Prospecção', 'Primeiro contato', 'Reunião', 'Proposta', 'Contrato'], true),
+      caixa: painelTex('FINANCEIRO · SEMANA', 'Lúcia', ['A pagar hoje', 'Resto da semana', 'Próxima semana', 'Travado por documento', 'Atrasado']) };
     ['obras', 'cronograma', 'rdo', 'restricoes', 'suprimentos', 'produtividade'].forEach(k => { SCREENS[k] = dashboard(k); });
     for (let i = 0; i < 5; i++) SCREENS['m' + i] = monitorTex(i + 1);
 

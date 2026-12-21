@@ -26,12 +26,24 @@ mesmo escritório.
 | Logos oficiais usadas, sem alteração | `assets/logos/` |
 | Resumo do briefing | `BRIEFING.md` |
 
+## Planta 2027 (dezembro de 2026)
+
+O escritório de agentes (`agentes.html` e `escritorio.html`) usa a planta nova, em `js/model.js`:
+
+- **Recepção** com o Grupo VEX e a parede das marcas: Sistema VEX, EAP Goiânia, Vexor Engenharia, VEX View, COMBINAÊ, Avesso e o AGROVEX;
+- **Sala do CEO**;
+- **Centro de Operações**: 6 consoles e telão, com todos os agentes do Grupo VEX;
+- **AGROVEX**: 3 lugares. O Bento aparece como vizinho (`VIZINHOS` em `js/agentes-ui.js`): é independente, não entra na equipe, nas reuniões nem nas rotinas;
+- **COMBINAÊ**: 3 lugares; reunião, copa e jogos.
+
+O estudo de arquitetura de outubro (`index.html`, plantas em SVG e pasta `renders/`) continua como era, com `js/model-estudo.js` e `js/logos-estudo.js`.
+
 ## Escritório de agentes 3D
 
 Os agentes de IA do Escritório de Agentes trabalham dentro do modelo da sede:
 
-- cada agente é um boneco sentado numa **mesa real** do projeto (bancadas de operações,
-  CEO, planejamento, jurídico, financeiro, recepção);
+- cada agente é um boneco sentado numa **mesa real** do projeto (centro de operações,
+  CEO, AGROVEX, COMBINAÊ, recepção);
 - **Descansar** leva o agente para a copa ou a sala de jogos; **Reunião** leva para a sala de reunião;
 - painel com **Equipe**, **Contratar** (vagas sugeridas para o Grupo VEX e cadastro de agente com
   sistema local ou site) e **Reunião** (os agentes consultam o próprio projeto pelo Claude Code e

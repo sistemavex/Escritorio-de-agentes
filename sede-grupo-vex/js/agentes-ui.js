@@ -55,10 +55,30 @@
     'vex-bi': { skin: '#f0c29b', hair: '#140f0c', style: 'longo', shirt: '#5b6b70', pants: '#1b2030', glasses: 'redondo', beard: null }
   };
 
+  /* ------------------------------------------------------------ vizinhos: agentes independentes, com conta e sistema próprios.
+     Aparecem no escritório, mas não entram na equipe, nas reuniões nem nas rotinas do Grupo VEX. */
+  const VIZINHOS = [
+    { id: 'viz-bento', name: 'Bento', role: 'Agente do AGROVEX', emoji: '🐂', vizinho: true, status: 'trabalhando', slot3d: 'agro-2', sala: 'agrovex', logo: 'agrovex', reuniao: false,
+      brief: 'O Bento cuida do AGROVEX, o sistema da Fazenda 2 Irmãos desenvolvido pelo Sistema VEX. É independente dos agentes do Grupo VEX: tem conta e dados só da fazenda, responde no grupo da fazenda e fica fora da reunião e do grupo das obras.',
+      look: { skin: '#b9774a', hair: '#1a120d', style: 'raspado', shirt: '#0f4a33', pants: '#2b3038', shoes: '#4a2c17', top: 'polo', beard: 'cheia', glasses: null, chapeu: '#7a4a24' } },
+  ];
+  // mesa de cada agente no centro de operações (ajuste feito uma vez; depois vale a escolha na ficha)
+  const MESAS_2027 = { 'vex-coordenador-obras': 'ops-1', 'vex-suprimentos': 'ops-2', 'vex-financeiro': 'ops-3', 'vex-comercial': 'ops-4', 'vex-diretor-operacoes': 'ops-5' };
+  // se o Bento for contratado (agente 10, data/sistemas.json), ele vira integrante da equipe e o vizinho sai de cena
+  const BENTO = 'agrovex-bento';
+  const ehBento = (a) => a.key === BENTO || a.sistema === BENTO;
+  const vizinhos = () => team.some(ehBento) ? [] : VIZINHOS;
+  function sentarBento(a) {
+    if (!ehBento(a) || a.salaAgrovex) return;
+    a.salaAgrovex = true; a.slot3d = 'agro-2'; a.reuniao = false;
+    a.look = Object.assign({}, a.look, { shirt: VIZINHOS[0].look.shirt, top: 'polo', chapeu: VIZINHOS[0].look.chapeu });
+  }
+  const sincronizar = (opts) => world.sync([...team, ...vizinhos()], opts);
+
   /* ------------------------------------------------------------ estado */
   let live = false, team = [], sistemas = [], claude = null, selected = null, world = null, viewer = null, reuniao = null, tab = 'equipe';
   const sys = (id) => sistemas.find(s => s.id === id) || null;
-  const agent = (id) => team.find(a => a.id === id) || null;
+  const agent = (id) => team.find(a => a.id === id) || vizinhos().find(a => a.id === id) || null;
   const donoNome = () => (window.ESCRITORIO && window.ESCRITORIO.dono && window.ESCRITORIO.dono !== 'Você') ? window.ESCRITORIO.dono : 'Thiago Siqueira';
 
   function boss() {
@@ -201,20 +221,20 @@
       a._fase = fase;
       if (a.status !== fase && a.status !== 'offline') { a.status = fase; mudou = true; }
     }
-    if (mudou) { save(); world.sync(team); render(); }
+    if (mudou) { save(); sincronizar(); render(); }
   }
 
   /* ------------------------------------------------------------ ações de equipe */
-  function setStatus(a, st) { a.status = st; save(); world.sync(team); render(); }
-  function setAll(st) { team.forEach(a => { if (!a.boss) a.status = st; }); save(); world.sync(team); render(); }
+  function setStatus(a, st) { a.status = st; save(); sincronizar(); render(); }
+  function setAll(st) { team.forEach(a => { if (!a.boss) a.status = st; }); save(); sincronizar(); render(); }
   function hire(c, extra) {
     if (team.some(a => a.key === c.key)) return toast(c.name + ' já está na equipe.');
-    const a = fromCatalog(c, extra); team.push(a); save(); world.sync(team, { walkIn: true }); select(a.id); toast(`${a.name} contratado. Está indo para a mesa.`);
+    const a = fromCatalog(c, extra); team.push(a); save(); sincronizar({ walkIn: true }); select(a.id); toast(`${a.name} contratado. Está indo para a mesa.`);
     return a;
   }
   function fire(a) {
     if (a.locked) return;
-    team = team.filter(x => x.id !== a.id); if (selected === a.id) selected = null; save(); world.sync(team); render(); toast(a.name + ' saiu da equipe.');
+    team = team.filter(x => x.id !== a.id); if (selected === a.id) selected = null; save(); sincronizar(); render(); toast(a.name + ' saiu da equipe.');
   }
   function select(id) {
     selected = id; world.setSelected(id); if (id) world.focusAgent(id);
@@ -351,6 +371,10 @@
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.p)));
 
   function agentCard(a) {
+    if (a.vizinho) return `<div class="card" id="card">
+      <div style="background:#fff;padding:14px;border-radius:8px;text-align:center"><img src="${window.VEX_LOGOS[a.logo]}" alt="${esc(a.logo)}" style="max-width:100%;max-height:96px"></div>
+      <div class="head"><div class="em">${esc(a.emoji)}</div><div><h2>${esc(a.name)}</h2><p class="muted">${esc(a.role)}</p></div></div>
+      <p class="muted">${esc(a.brief)}</p></div>`;
     const s = sys(a.sistema), occ = world.occupied(a.id);
     const stations = world.slots.work.filter(x => !x.spare && (x.id !== 'ceo' || a.boss));
     const options = stations.map(x => { const who = occ.get(x.id); const n = who && agent(who); return `<option value="${x.id}" ${a.slot3d === x.id ? 'selected' : ''} ${n ? 'disabled' : ''}>${esc(x.label)}${n ? ' · ' + esc(n.name) : ''}</option>`; }).join('');
@@ -383,9 +407,9 @@
     </div>`;
   }
   function bindCard(a) {
-    const c = $('#card'); if (!c) return;
+    const c = $('#card'); if (!c || a.vizinho) return;
     c.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => setStatus(a, b.dataset.st)));
-    const mesa = $('#k-mesa', c); if (mesa) mesa.addEventListener('change', () => { a.slot3d = mesa.value || null; if (a.status !== 'trabalhando') a.status = 'trabalhando'; save(); world.sync(team); render(); });
+    const mesa = $('#k-mesa', c); if (mesa) mesa.addEventListener('change', () => { a.slot3d = mesa.value || null; if (a.status !== 'trabalhando') a.status = 'trabalhando'; save(); sincronizar(); render(); });
     const reu = $('#k-reu', c); if (reu) reu.addEventListener('change', () => { a.reuniao = reu.checked; save(); });
     const sRot = sys(a.sistema); if (live && sRot && sRot.pasta) bindRotinas(a, sRot, c);
     // horário de trabalho
@@ -400,11 +424,11 @@
       $('#k-hoff', c).addEventListener('click', () => { $('#k-h1', c).value = ''; $('#k-h2', c).value = ''; salvaHorario(); });
       c.querySelectorAll('#k-dias [data-d]').forEach(b => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); salvaHorario(); }));
     }
-    const upd = (id, field) => { const el = $(id, c); if (el) el.addEventListener('change', () => { a[field] = el.value.trim() || a[field]; save(); world.sync(team); world.bots.get(a.id) && world.bots.get(a.id).refreshTag(); renderList(); }); };
+    const upd = (id, field) => { const el = $(id, c); if (el) el.addEventListener('change', () => { a[field] = el.value.trim() || a[field]; save(); sincronizar(); world.bots.get(a.id) && world.bots.get(a.id).refreshTag(); renderList(); }); };
     upd('#k-nome', 'name'); upd('#k-emoji', 'emoji'); upd('#k-role', 'role');
     c.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
       const act = b.dataset.a;
-      if (act === 'sortear') { const keep = a.look && a.look.uniforme; a.look = makeLook(a.id + Math.random(), { uniforme: keep }); save(); world.rebuild(a.id, team); world.setSelected(a.id); return; }
+      if (act === 'sortear') { const keep = a.look && a.look.uniforme; a.look = makeLook(a.id + Math.random(), { uniforme: keep }); save(); world.rebuild(a.id, [...team, ...vizinhos()]); world.setSelected(a.id); return; }
       if (act === 'localizar') { world.focusAgent(a.id); return; }
       if (!live && act !== 'demitir' && act !== 'vincular') return toast('Disponível só com o servidor do escritório no seu computador.');
       if (act === 'ligar') ligar(a); else if (act === 'desligar') desligar(a); else if (act === 'log') verLog(a);
@@ -430,10 +454,13 @@
       <div class="row" style="justify-content:space-between"><h3>Equipe · ${team.length}</h3><span class="muted">${n('trabalhando')} trabalhando · ${n('descanso')} descansando · ${n('reuniao')} em reunião</span></div>
       <div class="row"><button class="btn" id="all-work">Todos trabalhar</button><button class="btn" id="all-rest">Todos descansar</button><button class="btn primary" id="go-hire">+ Contratar</button></div>
       <div class="list" id="lista"></div>
+      ${vizinhos().length ? "<h3>Vizinhos · agentes independentes</h3>" : ""}
+      <div class="list" id="vizinhos">${vizinhos().map(v => `<button class="agent" data-id="${v.id}" aria-current="${selected === v.id}"><span class="em">${v.emoji}</span><span><b>${esc(v.name)}</b><span>${esc(v.role)}</span></span></button>`).join('')}</div>
       <h3>Equipe salva</h3>
       <div class="row"><button class="btn" id="eq-exp">⬇ Exportar equipe (.json)</button><button class="btn" id="eq-imp">⬆ Importar equipe</button><button class="btn danger" id="eq-reset">↺ Restaurar padrão</button></div>
       <input type="file" id="eq-file" accept="application/json,.json" hidden>`;
     renderList();
+    document.querySelectorAll('#vizinhos .agent').forEach(b => b.addEventListener('click', () => select(b.dataset.id)));
     $('#all-work').addEventListener('click', () => setAll('trabalhando'));
     $('#all-rest').addEventListener('click', () => { setAll('descanso'); toast('Equipe liberada para a copa e a sala de jogos.'); });
     $('#go-hire').addEventListener('click', () => switchTab('contratar'));
@@ -447,7 +474,7 @@
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        try { const d = JSON.parse(r.result); if (!Array.isArray(d.team) || !d.team.length) throw 0; team = d.team; prepararEquipe(); save(); world.sync(team); selected = null; render(); toast('Equipe importada.'); }
+        try { const d = JSON.parse(r.result); if (!Array.isArray(d.team) || !d.team.length) throw 0; team = d.team; prepararEquipe(); save(); sincronizar(); selected = null; render(); toast('Equipe importada.'); }
         catch (_) { toast('Arquivo inválido.'); }
       };
       r.readAsText(f);
@@ -455,7 +482,7 @@
     const rs = $('#eq-reset');
     rs.addEventListener('click', () => {
       if (!rs.dataset.ok) { rs.dataset.ok = '1'; rs.textContent = 'Confirmar: voltar ao padrão'; return; }
-      team = padrao(); prepararEquipe(); save(); world.sync(team); selected = null; render(); toast('Equipe restaurada ao padrão.');
+      team = padrao(); prepararEquipe(); save(); sincronizar(); selected = null; render(); toast('Equipe restaurada ao padrão.');
     });
     if (a) bindCard(a);
   }
@@ -507,9 +534,9 @@
   }
   function convocar(sistemaIds) {
     team.forEach(a => { if (a.boss || !sistemaIds || sistemaIds.includes(a.sistema)) a.status = 'reuniao'; });
-    save(); world.sync(team); renderEquipe();
+    save(); sincronizar(); renderEquipe();
   }
-  function voltarTodos() { team.forEach(a => { if (a.status === 'reuniao') a.status = 'trabalhando'; }); save(); world.sync(team); render(); }
+  function voltarTodos() { team.forEach(a => { if (a.status === 'reuniao') a.status = 'trabalhando'; }); save(); sincronizar(); render(); }
   let reuT = null, estavaRodando = false;
   async function pollReuniao() {
     clearTimeout(reuT); if (!live) return render();
@@ -539,6 +566,8 @@
       if (!STATUS[a.status]) a.status = 'trabalhando';
       if (a.id === 'boss-1' && (a.name === 'Você' || !a.name)) a.name = donoNome();
     });
+    if (!team.some(a => a.planta === 2027)) team.forEach(a => { a.planta = 2027; if (!a.boss) a.slot3d = MESAS_2027[a.key] || null; });
+    team.forEach(sentarBento);
   }
 
   /* ------------------------------------------------------------ início */
@@ -560,7 +589,7 @@
     world = window.VEXAgents3D.createWorld(viewer);
     world.onPick = (id) => select(id);
     window.VEXAgentes = { world, team: () => team };
-    world.sync(team);
+    sincronizar();
     $('#loading').hidden = true;
     save();
 
