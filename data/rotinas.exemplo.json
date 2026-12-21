@@ -2,44 +2,31 @@
   "_leia": "Rotinas dos agentes. Na primeira vez que o escritório sobe, este arquivo é copiado para data/rotinas.json, e é esse que vale. Edite pela ficha do agente no escritório 3D. dias: 0 = domingo ... 6 = sábado. Cada execução consome a cota do plano Claude.",
   "rotinas": [
     {
-      "id": "r-01-alertas",
+      "id": "r2-max-prioridades",
       "sistema": "vex-diretor-operacoes",
-      "dias": [
-        6
-      ],
-      "hora": "08:00",
-      "comando": "CONSOLIDAR ALERTAS",
-      "ativo": true
-    },
-    {
-      "id": "r-02-restricoes",
-      "sistema": "vex-planejamento-obras",
-      "dias": [
-        1,
-        3,
-        5
-      ],
-      "hora": "08:00",
-      "comando": "ANALISAR RESTRIÇÕES",
-      "ativo": true
-    },
-    {
-      "id": "r-03-rdos",
-      "sistema": "vex-controller-operacional",
       "dias": [
         1,
         2,
         3,
         4,
-        5,
-        6
+        5
       ],
       "hora": "07:30",
-      "comando": "AUDITAR RDOs",
+      "comando": "PRIORIDADES DO DIA",
       "ativo": true
     },
     {
-      "id": "r-04-obras-do-dia",
+      "id": "r2-max-semana",
+      "sistema": "vex-diretor-operacoes",
+      "dias": [
+        5
+      ],
+      "hora": "17:00",
+      "comando": "FECHAR SEMANA",
+      "ativo": true
+    },
+    {
+      "id": "r2-benicio-obras",
       "sistema": "vex-coordenador-obras",
       "dias": [
         1,
@@ -48,30 +35,53 @@
         4,
         5
       ],
-      "hora": "08:30",
+      "hora": "08:00",
       "comando": "REVISAR OBRAS DO DIA",
       "ativo": true
     },
     {
-      "id": "r-05-risco-falta",
-      "sistema": "vex-suprimentos-compras",
+      "id": "r2-benicio-prazos",
+      "sistema": "vex-coordenador-obras",
       "dias": [
-        1,
-        3,
-        5
+        1
       ],
-      "hora": "08:00",
-      "comando": "IDENTIFICAR RISCO DE FALTA",
+      "hora": "09:00",
+      "comando": "ANALISAR PRAZOS",
       "ativo": true
     },
     {
-      "id": "r-06-orcado-realizado",
+      "id": "r2-luiza-falta",
+      "sistema": "vex-suprimentos-compras",
+      "dias": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hora": "08:15",
+      "comando": "RISCO DE FALTA",
+      "ativo": true
+    },
+    {
+      "id": "r2-lucia-contas",
+      "sistema": "vex-financeiro-custos",
+      "dias": [
+        1,
+        4
+      ],
+      "hora": "08:30",
+      "comando": "CONTAS DA SEMANA",
+      "ativo": true
+    },
+    {
+      "id": "r2-lucia-orcado",
       "sistema": "vex-financeiro-custos",
       "dias": [
         5
       ],
-      "hora": "17:00",
-      "comando": "ANALISAR ORÇADO X REALIZADO",
+      "hora": "16:00",
+      "comando": "ORÇADO X REALIZADO",
       "ativo": true
     }
   ]

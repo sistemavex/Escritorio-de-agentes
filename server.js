@@ -51,6 +51,54 @@ if (!fs.existsSync(REGISTRO)) {
 const EQUIPE     = path.join(ROOT, 'data', 'equipe.json');
 const EQUIPE_BAK = path.join(ROOT, 'data', 'equipe.bak.json');
 
+/* (21/12/2026) Equipe de 5 — Max, Benício, Luíza, Lúcia e Lola. Ajusta UMA vez os arquivos
+   desta máquina (registro, equipe e rotinas, que ficam fora do git): tira os agentes arquivados
+   (02, 03, 08, 09), troca nomes, cargos e comandos e põe as rotinas novas. Marca em data/migracoes.json. */
+(function migrarEquipe5() {
+  const MIG = path.join(ROOT, 'data', 'migracoes.json');
+  let feitas = {};
+  try { feitas = JSON.parse(fs.readFileSync(MIG, 'utf8')); } catch (e) { /* primeira vez */ }
+  if (feitas['equipe-5']) return;
+  const SAIU_SIS = ['vex-planejamento-obras', 'vex-controller-operacional', 'vex-marketing-conteudo', 'vex-atendimento-pos-obra'];
+  const SAIU_KEY = ['vex-planejamento', 'vex-controller', 'vex-marketing', 'vex-atendimento'];
+  const FICA_SIS = ['vex-diretor-operacoes', 'vex-coordenador-obras', 'vex-suprimentos-compras', 'vex-financeiro-custos', 'vex-comercial-contratos'];
+  const ROTINAS_ANTIGAS = ['r-01-alertas', 'r-02-restricoes', 'r-03-rdos', 'r-04-obras-do-dia', 'r-05-risco-falta', 'r-06-orcado-realizado'];
+  const NOMES = {"vex-diretor-operacoes": {"name": "Max", "role": "Gerente de projeto", "emoji": "🧭", "brief": "Garantir que as decisões e pendências das obras sejam resolvidas no prazo: priorizar, cobrar quem resolve e fechar a semana com o que avançou e o que travou."}, "vex-coordenador-obras": {"name": "Benício", "role": "Obras", "emoji": "🦺", "brief": "Manter cada obra no prazo e bem registrada: cronograma, RDO, impedimentos de campo, medição de serviço e mão de obra, com dono e prazo para cada problema."}, "vex-suprimentos": {"name": "Luíza", "role": "Suprimentos", "emoji": "📦", "brief": "Fazer o material certo chegar na obra antes da data de necessidade: solicitação → cotação → OC/OS → entrega → conferência → nota, sem pedido parado."}, "vex-financeiro": {"name": "Lúcia", "role": "Financeiro", "emoji": "💰", "brief": "Manter o caixa e o custo das obras sob controle: o que vence, o que está travado por documento, o que estourou o orçado e o que precisa ser apropriado ou corrigido."}, "vex-comercial": {"name": "Lola", "role": "Comercial", "emoji": "🤝", "brief": "Em espera: atender quando o dono pedir proposta, contrato, material de marketing ou atendimento de cliente pós-obra. Sem rotina e sem acesso ao Sistema VEX por enquanto."}};
+  const lerJ = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+  const gravarJ = (f, d) => fs.writeFileSync(f, JSON.stringify(d, null, 2) + '\n');
+  try {
+    const exemplo = lerJ(path.join(ROOT, 'data', 'sistemas.exemplo.json'));
+    if (fs.existsSync(REGISTRO)) {
+      const reg = lerJ(REGISTRO);
+      for (const k of SAIU_SIS) delete reg[k];
+      for (const k of FICA_SIS) if (reg[k] && exemplo[k]) for (const c of ['nome', 'papel', 'sobre', 'dicas', 'comandos']) reg[k][c] = exemplo[k][c];
+      gravarJ(REGISTRO, reg);
+    }
+    if (fs.existsSync(EQUIPE)) {
+      const eq = lerJ(EQUIPE);
+      if (Array.isArray(eq.team)) {
+        eq.team = eq.team.filter(a => !SAIU_KEY.includes(a.key));
+        for (const a of eq.team) if (NOMES[a.key]) Object.assign(a, NOMES[a.key]);
+        gravarJ(EQUIPE, eq);
+      }
+    }
+    const ROT = path.join(ROOT, 'data', 'rotinas.json');
+    if (fs.existsSync(ROT)) {
+      const d = lerJ(ROT);
+      const novas = lerJ(path.join(ROOT, 'data', 'rotinas.exemplo.json')).rotinas || [];
+      const atuais = (d.rotinas || []).filter(r => !SAIU_SIS.includes(r.sistema) && !ROTINAS_ANTIGAS.includes(r.id));
+      for (const r of novas) if (!atuais.some(x => x.id === r.id)) atuais.push(r);
+      d.rotinas = atuais;
+      gravarJ(ROT, d);
+    }
+    feitas['equipe-5'] = new Date().toISOString();
+    gravarJ(MIG, feitas);
+    console.log('  Equipe de 5 agentes aplicada (Max, Benício, Luíza, Lúcia, Lola).');
+  } catch (e) {
+    console.error('  Não consegui aplicar a equipe de 5 agentes:', e.message);
+  }
+})();
+
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css':  'text/css; charset=utf-8',

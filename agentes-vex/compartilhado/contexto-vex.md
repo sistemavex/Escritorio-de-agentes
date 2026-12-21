@@ -11,7 +11,7 @@ Princípio: **UM ECOSSISTEMA, UM PADRÃO**. Cada empresa tem responsabilidades, 
 
 Sede: Goiânia (GO). Dono: Thiago Siqueira.
 
-O Sistema VEX também tem o **AGROVEX** (produto rural, para fazendas). Cada fazenda é uma conta separada e fica fora das ferramentas destes agentes.
+O Sistema VEX também tem o **AGROVEX** (produto rural, hoje exclusivo da fazenda F2I), com agente e conta próprios: fica fora deste escritório.
 
 ## Sistemas usados pelo grupo
 
@@ -38,16 +38,14 @@ Grupo da obra: nunca leve valores, preços ou nomes de fornecedor para lá.
 
 Situação das integrações: ver `agente.json` de cada um. O Sistema VEX está conectado em modo leitura.
 
-## Equipe de agentes
+## Equipe de agentes (desde 21/12/2026)
 
-| Nº | Nome | Função | Pasta |
-|----|------|--------|-------|
-| 01 | Sheldon | Diretor de Operações e Portfólio | `01-diretor-operacoes` |
-| 02 | Rito | Planejamento e Controle de Obras | `02-planejamento-obras` |
-| 03 | Otto | Controller Operacional | `03-controller-operacional` |
-| 04 | Benício | Coordenador de Obras | `04-coordenador-obras` |
-| 05 | Luíza | Suprimentos e Compras | `05-suprimentos-compras` |
-| 06 | Lúcia | Financeiro, Custos e Performance | `06-financeiro-custos` |
-| 07 | Analú | Comercial, Propostas e Contratos | `07-comercial-contratos` |
-| 08 | Ana Luíza | Marketing e Conteúdo | `08-marketing-conteudo` |
-| 09 | Enrico | Atendimento, Pós-obra e Assistência | `09-atendimento-pos-obra` |
+| Nº | Nome | Cargo | Pasta |
+|----|------|-------|-------|
+| 01 | Max | Gerente de projeto | `01-diretor-operacoes` |
+| 04 | Benício | Obras (prazo, RDO, campo, medição, mão de obra) | `04-coordenador-obras` |
+| 05 | Luíza | Suprimentos | `05-suprimentos-compras` |
+| 06 | Lúcia | Financeiro e controle de custos | `06-financeiro-custos` |
+| 07 | Lola | Comercial (em espera) | `07-comercial-contratos` |
+
+Arquivados: 02 Rito, 03 Otto, 08 Ana Luíza e 09 Enrico (ver `../ARQUIVADOS.md`).

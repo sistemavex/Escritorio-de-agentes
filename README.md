@@ -22,7 +22,7 @@ npm start
 ```
 
 Abra **http://localhost:4321** (escritório isométrico) ou
-**http://localhost:4321/sede** (sede 3D do Grupo VEX). Os 9 agentes do Grupo
+**http://localhost:4321/sede** (sede 3D do Grupo VEX). Os 5 agentes do Grupo
 VEX já vêm cadastrados e ligados. O agente de exemplo (pasta `exemplo-agente`)
 continua no registro como molde.
 
@@ -37,7 +37,7 @@ No Windows:
   direito no arquivo e depois **Executar com o PowerShell**. O atalho liga o
   escritório, se estiver desligado, e abre o navegador.
 
-## Os 9 agentes do Grupo VEX
+## Os 5 agentes do Grupo VEX (desde 21/12/2026)
 
 Já vêm cadastrados e ligam sozinhos no primeiro minuto em que o escritório sobe.
 Cada um tem uma pasta em `agentes-vex/` com:
@@ -52,19 +52,21 @@ Cada um tem uma pasta em `agentes-vex/` com:
   integrações, a memória, as entregas e as tarefas dele.
 - `memoria/` e `entregas/`: o que o agente aprende e entrega. Ficam fora do git.
 
-| Nº | Agente | Função | Porta |
-| --- | --- | --- | --- |
-| 01 | Sheldon | Diretor de Operações e Portfólio | 4411 |
-| 02 | Rito | Planejamento e Controle de Obras | 4412 |
-| 03 | Otto | Controller Operacional | 4413 |
-| 04 | Benício | Coordenador de Obras | 4414 |
-| 05 | Luíza | Suprimentos e Compras | 4415 |
-| 06 | Lúcia | Financeiro, Custos e Performance | 4416 |
-| 07 | Analú | Comercial, Propostas e Contratos | 4417 |
-| 08 | Ana Luíza | Marketing e Conteúdo | 4418 |
-| 09 | Enrico | Atendimento, Pós-obra e Assistência | 4419 |
+| Nº | Agente | Cargo | Porta | Rotina |
+| --- | --- | --- | --- | --- |
+| 01 | Max | Gerente de projeto | 4411 | seg–sex 7h30 prioridades do dia; sex 17h fecha a semana |
+| 04 | Benício | Obras (prazo, RDO, campo, medição, mão de obra) | 4414 | seg–sex 8h obras do dia; seg 9h prazos |
+| 05 | Luíza | Suprimentos | 4415 | seg–sex 8h15 risco de falta |
+| 06 | Lúcia | Financeiro e controle de custos | 4416 | seg e qui 8h30 contas; sex 16h orçado × realizado |
+| 07 | Lola | Comercial (em espera) | 4417 | — |
 
-Em **💬 Conversar**, os cinco comandos rápidos do agente aparecem como
+Arquivados em 21/12/2026: 02 Rito (planejamento → Benício), 03 Otto (controller → Benício e Lúcia),
+08 Ana Luíza e 09 Enrico (→ Lola). As pastas continuam no repositório só como histórico; a memória local
+de cada um (fora do git) continua na pasta e pode ser lida pelos novos responsáveis. Na primeira vez que o
+escritório sobe com esta versão, ele ajusta sozinho o registro, a equipe e as rotinas desta máquina
+(`data/migracoes.json` guarda que já foi feito).
+
+Em **💬 Conversar**, os comandos rápidos do agente aparecem como
 botões. Use **Investigar** para ele só ler e responder, e **Resolver** para ele
 gravar a memória, as entregas e o quadro de tarefas entre agentes
 (`agentes-vex/compartilhado/`). Na primeira conversa cada agente se apresenta e

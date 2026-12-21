@@ -1,7 +1,7 @@
 /* ===========================================================
    rotinas.js — tarefas com dia e hora para cada agente
 
-   Ex.: "Otto, seg a sáb às 7h30: AUDITAR RDOs". Na hora marcada o
+   Ex.: "Benício, seg a sex às 8h: REVISAR OBRAS DO DIA". Na hora marcada o
    escritório manda o comando ao agente como se você tivesse clicado no
    botão: o Claude Code abre na pasta dele (CLAUDE.md, memória, Sistema VEX
    se estiver conectado), em modo SOMENTE LEITURA, e a resposta vira uma

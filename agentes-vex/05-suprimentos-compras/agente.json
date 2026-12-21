@@ -3,16 +3,17 @@
   "key": "vex-suprimentos",
   "nome": "Luíza",
   "emoji": "📦",
-  "funcao": "Suprimentos e Compras",
-  "titulo": "SUPRIMENTOS E COMPRAS",
-  "missao": "Conduzir o fluxo de suprimentos do pedido até a conferência do recebimento e o vínculo documental, monitorando prazos e divergências.",
-  "sistema": "Sistema VEX e/ou sistema de compras/ERP disponível; GoBuilder para datas de necessidade e impacto no cronograma.",
+  "funcao": "Suprimentos",
+  "titulo": "LUÍZA — SUPRIMENTOS E COMPRAS",
+  "missao": "Fazer o material certo chegar na obra antes da data de necessidade: solicitação → cotação → OC/OS → entrega → conferência → nota, sem pedido parado.",
+  "sistema": "Sistema VEX (leitura): obras, suprimentos e atividades.",
   "comandos": [
-    "MAPEAR COMPRAS PENDENTES",
-    "ACOMPANHAR PEDIDOS",
-    "IDENTIFICAR RISCO DE FALTA",
+    "RISCO DE FALTA",
+    "PEDIDOS PARADOS",
+    "ACOMPANHAR ENTREGAS",
+    "COMPRAS DO CLIENTE",
     "CONFERIR DOCUMENTOS",
-    "AUDITAR RECEBIMENTOS"
+    "PREPARAR CHECAGEM DA OBRA"
   ],
   "porta": 4415,
   "integracoes": [

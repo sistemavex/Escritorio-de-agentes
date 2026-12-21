@@ -27,18 +27,14 @@
       beard: (h % 4 === 0) ? 'cavanhaque' : null, tattoo: false, cap: false, uniforme: false }, hints);
   }
 
-  /* ------------------------------------------------------------ os 9 agentes do Grupo VEX (pasta agentes-vex/) */
+  /* ------------------------------------------------------------ os 5 agentes do Grupo VEX (pasta agentes-vex/) */
   const CATALOG = [
     { key: 'exemplo', name: 'EXEMPLO', role: 'Agente de demonstração', emoji: '🤖', sistema: 'exemplo', system: 'Agente de exemplo', desc: 'Um sistema mínimo que vem junto, na pasta exemplo-agente: sobe na porta 4401 e mostra uma página. Serve de molde para cadastrar os seus.' },
-    { key: 'vex-diretor-operacoes', name: 'Sheldon', role: 'Diretor de Operações e Portfólio', emoji: '🧭', sistema: 'vex-diretor-operacoes', system: '01 · Diretor de Operações e Portfólio', desc: 'Coordenar a operação do Grupo VEX, transformar objetivos em prioridades, conectar os agentes e levar à direção decisões baseadas em dados.' },
-    { key: 'vex-planejamento', name: 'Rito', role: 'Planejamento e Controle de Obras', emoji: '📅', sistema: 'vex-planejamento-obras', system: '02 · Planejamento e Controle de Obras', desc: 'Manter cronogramas e restrições atualizados, analisar desvios e transformar o planejamento em ações executáveis.' },
-    { key: 'vex-controller', name: 'Otto', role: 'Controller Operacional', emoji: '🔎', sistema: 'vex-controller-operacional', system: '03 · Controller Operacional', desc: 'Auditar completude e consistência dos registros de obra, preparar lançamentos e cobrar correções sem inventar fatos de campo.' },
-    { key: 'vex-coordenador-obras', name: 'Benício', role: 'Coordenador de Obras', emoji: '🦺', sistema: 'vex-coordenador-obras', system: '04 · Coordenador de Obras', desc: 'Conduzir a resolução dos problemas operacionais de campo e garantir que cada impedimento tenha dono, prazo e evidência de conclusão.' },
-    { key: 'vex-suprimentos', name: 'Luíza', role: 'Suprimentos e Compras', emoji: '📦', sistema: 'vex-suprimentos-compras', system: '05 · Suprimentos e Compras', desc: 'Conduzir o fluxo de suprimentos do pedido até a conferência do recebimento e o vínculo documental, monitorando prazos e divergências.' },
-    { key: 'vex-financeiro', name: 'Lúcia', role: 'Financeiro, Custos e Performance', emoji: '💰', sistema: 'vex-financeiro-custos', system: '06 · Financeiro, Custos e Performance', desc: 'Consolidar dados financeiros e custos por obra, identificar desvios e preparar análises confiáveis para decisão.' },
-    { key: 'vex-comercial', name: 'Analú', role: 'Comercial, Propostas e Contratos', emoji: '🤝', sistema: 'vex-comercial-contratos', system: '07 · Comercial, Propostas e Contratos', desc: 'Organizar prospecção, oportunidades, propostas e obrigações contratuais das empresas do grupo.' },
-    { key: 'vex-marketing', name: 'Ana Luíza', role: 'Marketing e Conteúdo', emoji: '📣', sistema: 'vex-marketing-conteudo', system: '08 · Marketing e Conteúdo', desc: 'Planejar e organizar comunicação e conteúdo de cada marca, gerando materiais coerentes com a estratégia e medindo resultados reais.' },
-    { key: 'vex-atendimento', name: 'Enrico', role: 'Atendimento, Pós-obra e Assistência', emoji: '🛠️', sistema: 'vex-atendimento-pos-obra', system: '09 · Atendimento, Pós-obra e Assistência', desc: 'Triar solicitações de clientes, organizar chamados e acompanhar a resolução com rastreabilidade até o encerramento.' }
+    { key: 'vex-diretor-operacoes', name: 'Max', role: 'Gerente de projeto', emoji: '🧭', sistema: 'vex-diretor-operacoes', system: '01 · Max — Gerente de projeto', desc: 'Garantir que as decisões e pendências das obras sejam resolvidas no prazo: priorizar, cobrar quem resolve e fechar a semana com o que avançou e o que travou.' },
+    { key: 'vex-coordenador-obras', name: 'Benício', role: 'Obras', emoji: '🦺', sistema: 'vex-coordenador-obras', system: '04 · Benício — Obras', desc: 'Manter cada obra no prazo e bem registrada: cronograma, RDO, impedimentos de campo, medição de serviço e mão de obra, com dono e prazo para cada problema.' },
+    { key: 'vex-suprimentos', name: 'Luíza', role: 'Suprimentos', emoji: '📦', sistema: 'vex-suprimentos-compras', system: '05 · Luíza — Suprimentos', desc: 'Fazer o material certo chegar na obra antes da data de necessidade: solicitação → cotação → OC/OS → entrega → conferência → nota, sem pedido parado.' },
+    { key: 'vex-financeiro', name: 'Lúcia', role: 'Financeiro', emoji: '💰', sistema: 'vex-financeiro-custos', system: '06 · Lúcia — Financeiro', desc: 'Manter o caixa e o custo das obras sob controle: o que vence, o que está travado por documento, o que estourou o orçado e o que precisa ser apropriado ou corrigido.' },
+    { key: 'vex-comercial', name: 'Lola', role: 'Comercial', emoji: '🤝', sistema: 'vex-comercial-contratos', system: '07 · Lola — Comercial', desc: 'Em espera: atender quando o dono pedir proposta, contrato, material de marketing ou atendimento de cliente pós-obra. Sem rotina e sem acesso ao Sistema VEX por enquanto.' },
   ];
 
   // mesma aparência das vagas no escritório isométrico (js/roster.js)
@@ -532,7 +528,7 @@
   /* ------------------------------------------------------------ equipe padrão */
   // igual ao escritório base: o dono e o agente de exemplo; sem servidor, uma equipe de demonstração
   function padrao() {
-    // os 9 agentes do Grupo VEX; com servidor, cada um ligado ao sistema dele (agentes-vex/NN-*)
+    // os 5 agentes do Grupo VEX; com servidor, cada um ligado ao sistema dele (agentes-vex/NN-*)
     return [boss(), ...CATALOG.filter(c => /^vex-/.test(c.key)).map(c => fromCatalog(c, live ? {} : { sistema: null, system: null }))];
   }
   function prepararEquipe() {

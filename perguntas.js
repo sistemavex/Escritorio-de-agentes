@@ -1,7 +1,7 @@
 /* ===========================================================
    perguntas.js — o dono pergunta no grupo, o agente responde
 
-   "Otto, como estão os RDOs da obra 34.2?" no grupo do WhatsApp:
+   "Benício, como estão os RDOs da obra 34.2?" no grupo do WhatsApp:
    1. o Sistema VEX guarda as mensagens de texto do grupo (webhook do Z-API);
    2. o escritório lê de 20 em 20 segundos (GET /api/agentes/grupo, com a
       chave do agente 01 — o escritório nunca fica exposto na internet);
