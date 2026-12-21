@@ -562,7 +562,10 @@ function portasDe(id, s) {
   return p;
 }
 
-async function estado() {
+async function estado(base) {
+  // base = de onde o painel foi aberto: 'http://localhost' no próprio computador,
+  // 'https://<servidor>.ts.net' pela rede privada do Tailscale (VPS)
+  const raiz = base || 'http://localhost';
   const reg = lerRegistro();
   const out = [];
   for (const [id, s] of Object.entries(reg)) {
@@ -582,7 +585,7 @@ async function estado() {
       if (s.embutir === 'espelho') {
         ligaEspelho(id, s);
         const e = espelhos.get(id);
-        if (e) item.urlEmbutida = 'http://localhost:' + e.porta + (s.abre || '/');
+        if (e) item.urlEmbutida = raiz + ':' + e.porta + (s.abre || '/');
       }
     } else {
       let viva = null;
@@ -590,7 +593,7 @@ async function estado() {
         if (await portaViva(porta)) { viva = porta; break; }
       }
       item.portaViva = viva;
-      item.url = 'http://localhost:' + (viva || s.porta) + (s.abre || '/');
+      item.url = raiz + ':' + (viva || s.porta) + (s.abre || '/');
       item.estado = viva ? 'no ar'
                   : p ? (p.encerrado ? 'caiu' : 'subindo')
                   : 'desligado';
@@ -603,7 +606,7 @@ async function estado() {
       if (s.embutir === 'espelho' && viva) {
         ligaEspelho(id, s);
         const e = espelhos.get(id);
-        if (e) item.urlEmbutida = 'http://localhost:' + e.porta + (s.abre || '/');
+        if (e) item.urlEmbutida = raiz + ':' + e.porta + (s.abre || '/');
       }
       // últimas linhas ajudam a explicar um 'caiu' sem abrir o log
       const linhas = p ? tail(p.arquivo) : tail(path.join(LOGS, id + '.log'));
@@ -821,14 +824,22 @@ const servidor = http.createServer(async (req, res) => {
      O Host barra DNS rebinding (um site cujo domínio aponta para 127.0.0.1);
      o Origin barra outro site aberto no navegador mandando POST para cá, o
      que bastaria para ligar ou cadastrar um sistema sem você saber. */
-  if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.host || '')) {
+  /* Na VPS, o painel é aberto pela rede privada do Tailscale ("tailscale serve"):
+     o endereço é https://<servidor>.<rede>.ts.net, que só os aparelhos da sua rede
+     privada enxergam. Esse endereço também é aceito; nenhum outro. */
+  const hostTs = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  const viaTailscale = /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net(:\d+)?$/i.test(hostTs);
+  if (!viaTailscale && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.host || '')) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }).end('host não permitido');
     return;
   }
-  if (req.method !== 'GET' && req.headers.origin &&
-      !new RegExp('^http://(localhost|127\\.0\\.0\\.1|\\[::1\\]):' + PORT + '$', 'i').test(req.headers.origin)) {
+  const origemOk = !req.headers.origin ||
+    new RegExp('^http://(localhost|127\\.0\\.0\\.1|\\[::1\\]):' + PORT + '$', 'i').test(req.headers.origin) ||
+    (viaTailscale && req.headers.origin.toLowerCase() === 'https://' + hostTs.replace(/:\d+$/, '').toLowerCase());
+  if (req.method !== 'GET' && !origemOk) {
     return json(res, 403, { ok: false, motivo: 'origem não permitida' });
   }
+  const basePainel = viaTailscale ? 'https://' + hostTs.replace(/:\d+$/, '') : 'http://localhost';
 
   /* configuração pública para a tela: nome, dono, reunião (sem segredo) */
   if (rota === '/config.js') {
@@ -960,7 +971,7 @@ const servidor = http.createServer(async (req, res) => {
   }
 
   if (rota === '/api/sistemas' && req.method === 'GET') {
-    return json(res, 200, await estado());
+    return json(res, 200, await estado(basePainel));
   }
   if (rota === '/api/sistemas' && req.method === 'POST') {
     let bruto = '';
