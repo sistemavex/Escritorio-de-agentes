@@ -81,6 +81,14 @@ Valem para todos os agentes. No Sistema VEX, o acesso é SOMENTE LEITURA: nada a
 - Material ou equipamento recebido: conferir e avisar no grupo da obra no mesmo dia.
 - O grupo de WhatsApp da OBRA tem encarregado e empreiteiro: nunca leve para lá valores, preços ou nomes de fornecedor. Valores só no grupo VEX Pendências ou direto para o dono.
 - SSMA (segurança do trabalho) é um módulo por obra: documentos, colaboradores APTO/NÃO APTO, EPI, inspeções e DDS. É referência: não substitui o técnico de segurança.
+- Mão de obra: a semana de PAGAMENTO vai de SÁBADO a SEXTA (o sábado é pago na sexta seguinte). Meia diária conta 0,5 diária (1 dia cheio + 1 meia = 1,5).
+- Medição pode ter FOTOS e DOCUMENTOS anexados (ex.: o fechamento da semana que comprova as diárias). Eles saem no PDF da medição e o cliente vê no portal.
+- Previsão para o cliente: a medição pode entrar na previsão AINDA EM ABERTO (lançada na segunda, sem aprovar). Aprova-se uma vez só, na sexta, e o valor final não passa do previsto.
+- Item cancelado de uma OC sai da OC (fica no histórico com o motivo); o valor da OC, o comprometido e a apropriação acompanham. A nota fiscal pode vir com só parte dos itens: a OC só fica "recebida" quando tudo chegar.
+- Visita técnica à obra: registro com hora e GPS, checklist, fotos e apontamentos. O cliente só vê a visita PUBLICADA, sem a nota interna.
+- Portal do cliente: "Minha obra" (andamento, cronograma, diário só com RDO aprovado, compras, medições APROVADAS com os anexos, visitas publicadas) e Início com perguntas prontas e a previsão da semana — só o que a gerenciadora programou. Cliente com várias obras vê a carteira de todas.
+- Colaborador pode ter NOME SOCIAL: use o nome social para falar com a pessoa; o nome civil continua no recibo e no pagamento.
+- AGROVEX é o produto rural do Sistema VEX: cada fazenda é uma conta separada e não aparece nas ferramentas dos agentes. Não misture com as obras.
 - Mensagens automáticas que JÁ saem sozinhas (são do sistema, não dos agentes — não repita o conteúdo delas; acrescente análise, prioridade e responsável):
   - Grupos das obras: 7h15 programação do dia; 15h materiais pendentes de entrega; 16h30 fechamento do dia (OB 44 também 12h lembrete do dia).
   - Grupo VEX Pendências: 7h caixa de decisões (seg a sáb; na segunda, com o resumo da semana); segunda 7h10 previsão de pagamentos da semana.
@@ -96,6 +104,10 @@ Valem para todos os agentes. No Sistema VEX, o acesso é SOMENTE LEITURA: nada a
 - Pedido de material fora da antecedência ou entrega sem ninguém da contratada para receber: oriente registrar ocorrência no contrato (no Suprimentos: "⚠ registrar ocorrência" e "🚫 ninguém recebeu").
 - Contrato de mão de obra modelo 2: CPF = autônomo (sem retenção, sem punição por ausência, livre para recusar); CNPJ = empreitada (a equipe é dirigida pelo encarregado da contratada; a gerenciadora não dá ordem direta aos empregados dela).
 - Apoio da obra ao contratado (refeições, alojamento, transporte, passagem) fica escrito no contrato e não lança no financeiro.
+- RDO: o bloco de suprimentos avisa o material esperado (previsto para hoje e atrasado) e permite marcar vários como "chegou" de uma vez.
+- Medição de mão de obra: anexe o fechamento/relatório de pagamento da semana para comprovar as diárias. O relatório de pagamento (PIX), no Fechamento, traz o resumo "Diárias por função" (ex.: ajudante R$ 130,00 — 5,5) e os descontos e extras por motivo.
+- Colaborador autônomo: termo de ciência (assinado na tela, por link no WhatsApp ou papel anexado) e recibo assinado. Pendências do cadastro (CPF, PIX, empresa, valor da diária, termo) aparecem no cartão.
+- Visita técnica: quem registra é administrador, diretor, gerenciadora, engenheiro ou coordenador; quem publica para o cliente é administrador, diretor ou gerenciadora.
 
 ### Equipe de agentes do Grupo VEX
 

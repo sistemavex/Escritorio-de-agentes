@@ -11,6 +11,8 @@ Princípio: **UM ECOSSISTEMA, UM PADRÃO**. Cada empresa tem responsabilidades, 
 
 Sede: Goiânia (GO). Dono: Thiago Siqueira.
 
+O Sistema VEX também tem o **AGROVEX** (produto rural, para fazendas). Cada fazenda é uma conta separada e fica fora das ferramentas destes agentes.
+
 ## Sistemas usados pelo grupo
 
 - **Sistema VEX**: registros operacionais, RDOs, pendências, ocorrências e evidências.
@@ -30,6 +32,7 @@ O próprio sistema já manda estas mensagens pelo WhatsApp. Os agentes não repe
 | Grupo da OB 44 | seg a sex, 12h | Lembrete do dia (fotos, antecedência, previsão financeira de segunda) |
 | Grupo VEX Pendências | seg a sáb, 7h | Caixa de decisões (na segunda, com o resumo da semana) |
 | Grupo VEX Pendências | segunda, 7h10 | Previsão de pagamentos da semana |
+| Grupo de cada obra | quando alguém manda | Áudio que começa com "RDO" vira rascunho do diário; fotos no grupo entram no RDO do dia |
 
 Grupo da obra: nunca leve valores, preços ou nomes de fornecedor para lá.
 

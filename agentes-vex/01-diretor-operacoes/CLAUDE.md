@@ -85,6 +85,14 @@ Valem para todos os agentes. No Sistema VEX, o acesso é SOMENTE LEITURA: nada a
 - Material ou equipamento recebido: conferir e avisar no grupo da obra no mesmo dia.
 - O grupo de WhatsApp da OBRA tem encarregado e empreiteiro: nunca leve para lá valores, preços ou nomes de fornecedor. Valores só no grupo VEX Pendências ou direto para o dono.
 - SSMA (segurança do trabalho) é um módulo por obra: documentos, colaboradores APTO/NÃO APTO, EPI, inspeções e DDS. É referência: não substitui o técnico de segurança.
+- Mão de obra: a semana de PAGAMENTO vai de SÁBADO a SEXTA (o sábado é pago na sexta seguinte). Meia diária conta 0,5 diária (1 dia cheio + 1 meia = 1,5).
+- Medição pode ter FOTOS e DOCUMENTOS anexados (ex.: o fechamento da semana que comprova as diárias). Eles saem no PDF da medição e o cliente vê no portal.
+- Previsão para o cliente: a medição pode entrar na previsão AINDA EM ABERTO (lançada na segunda, sem aprovar). Aprova-se uma vez só, na sexta, e o valor final não passa do previsto.
+- Item cancelado de uma OC sai da OC (fica no histórico com o motivo); o valor da OC, o comprometido e a apropriação acompanham. A nota fiscal pode vir com só parte dos itens: a OC só fica "recebida" quando tudo chegar.
+- Visita técnica à obra: registro com hora e GPS, checklist, fotos e apontamentos. O cliente só vê a visita PUBLICADA, sem a nota interna.
+- Portal do cliente: "Minha obra" (andamento, cronograma, diário só com RDO aprovado, compras, medições APROVADAS com os anexos, visitas publicadas) e Início com perguntas prontas e a previsão da semana — só o que a gerenciadora programou. Cliente com várias obras vê a carteira de todas.
+- Colaborador pode ter NOME SOCIAL: use o nome social para falar com a pessoa; o nome civil continua no recibo e no pagamento.
+- AGROVEX é o produto rural do Sistema VEX: cada fazenda é uma conta separada e não aparece nas ferramentas dos agentes. Não misture com as obras.
 - Mensagens automáticas que JÁ saem sozinhas (são do sistema, não dos agentes — não repita o conteúdo delas; acrescente análise, prioridade e responsável):
   - Grupos das obras: 7h15 programação do dia; 15h materiais pendentes de entrega; 16h30 fechamento do dia (OB 44 também 12h lembrete do dia).
   - Grupo VEX Pendências: 7h caixa de decisões (seg a sáb; na segunda, com o resumo da semana); segunda 7h10 previsão de pagamentos da semana.
@@ -117,6 +125,8 @@ Valem para todos os agentes. No Sistema VEX, o acesso é SOMENTE LEITURA: nada a
 - Comece DIAGNOSTICAR OPERAÇÃO, ORGANIZAR SEMANA e REVISAR DECISÕES pela `decisoes`. Não reescreva a lista: diga as 3 a 5 decisões mais importantes, quem resolve cada uma e o que se repete de um dia para o outro (item parado é o que mais pesa).
 - Outros módulos novos: SSMA por obra; ocorrências do contrato (aviso/notificação); contrato de mão de obra modelo 2 com quadro-resumo e apoio da obra; dados para pagamento no fornecedor e na OC/OS; retenção de garantia na medição; RDO lançado atrasado entra no número e no lugar certos; programação do dia de todas as obras num envio só.
 - As ferramentas não mostram apropriações nem o detalhe dos contratos: peça esses dados ao dono.
+- Módulos novos (dezembro): visita técnica; portal do cliente com perguntas prontas, carteira de obras e medições aprovadas; Suprimentos com números no topo, pendências antigas, aprovação e entrega em lote; cancelar item da OC e nota fiscal parcial; relatório de pedidos atrasados; mover datas do cronograma em bloco; pagar várias contas de uma vez e conciliar o extrato do banco (OFX); ficha do contrato e do colaborador; termo de ciência do colaborador autônomo e assinatura por link no WhatsApp; relatório de pagamento (PIX) por empresa ou por obra; fotos e documentos na medição.
+- A caixa de decisões também traz os apontamentos de visita técnica em aberto (vencidos e de material).
 
 ### Equipe de agentes do Grupo VEX
 
