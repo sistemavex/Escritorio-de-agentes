@@ -1,7 +1,8 @@
-# Sistema VEX para os agentes (somente leitura)
+# Sistema VEX para os agentes (leitura; CRM com gravação só para a Lola)
 
 Servidor MCP sem dependências que dá aos agentes as ferramentas de **leitura** do Sistema VEX:
-`quem_sou`, `decisoes`, `obras`, `rdos`, `atividades`, `pendencias`, `suprimentos`, `custos`, `alertas`, `financeiro`
+`quem_sou`, `decisoes`, `obras`, `rdos`, `atividades`, `pendencias`, `suprimentos`, `custos`, `alertas`, `financeiro`, `crm`
+e, só para a chave com a permissão `crm_gravar` (Lola), `crm_gravar`
 (contas a pagar, atrasadas, mão de obra estimada da semana, fluxo de caixa 8 semanas e projeção ao término das obras).
 Cada agente só enxerga as ferramentas e as obras liberadas na chave dele.
 
@@ -14,6 +15,7 @@ Cada agente só enxerga as ferramentas e as obras liberadas na chave dele.
    VEX_TOKEN_04=vexag_...   (Benício)
    VEX_TOKEN_05=vexag_...   (Luíza)
    VEX_TOKEN_06=vexag_...   (Lúcia)
+   VEX_TOKEN_07=vexag_...   (Lola — permissões crm e crm_gravar)
    ```
    (Outro caminho: defina a variável de ambiente `VEX_SEGREDOS` com o caminho do arquivo.)
 3. Teste uma chave sem o Claude: na pasta `agentes-vex\mcp-vex`, rode
@@ -31,4 +33,5 @@ Cada agente só enxerga as ferramentas e as obras liberadas na chave dele.
 
 ## Segurança
 - Nunca coloque chave no repositório (ele é público), no CLAUDE.md, no agente.json ou no sistemas.json.
-- As chaves são só de leitura. Gravação no sistema virá numa etapa separada, com confirmação.
+- As chaves são só de leitura, menos a da Lola, que grava SÓ no CRM (`POST /api/agentes/crm`): nunca apaga, nunca marca ganho/perdido, nunca troca dado gravado e não duplica contato. Cada gravação fica em `agente_acessos` como `crm:gravar`.
+- Chave da Lola: `select vex_agente_criar_token('07-comercial-contratos', array['crm','crm_gravar'], null, '<id da construtora>')` (mostra a chave uma vez).

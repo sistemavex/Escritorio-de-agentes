@@ -1,5 +1,6 @@
 /*
- * Integrações dos agentes VEX com sistemas externos (hoje: Sistema VEX, somente leitura).
+ * Integrações dos agentes VEX com sistemas externos (Sistema VEX: leitura; CRM com gravação só para a Lola).
+ * agente.json também aceita: "ferramentas_extras": ["WebSearch","WebFetch"] e "grava_no_sistema": true.
  *
  * Como liga um agente:
  *   1. agentes-vex/<pasta>/agente.json → integracoes: { "nome": "Sistema VEX", "conectado": true, "acesso": "leitura" }
@@ -44,14 +45,21 @@ function lerAgente(pasta) {
  */
 function argsDoAgente(pasta) {
   const ag = lerAgente(pasta);
-  if (!ag) return { args: [], aviso: null };
+  if (!ag) return { args: [], aviso: null, modoRotina: null };
+  // ferramentas do próprio Claude liberadas para o agente (ex.: Lola: WebSearch e WebFetch para pesquisar empresas)
+  const PERMITIDAS = ['WebSearch', 'WebFetch'];
+  const extras = (Array.isArray(ag.ferramentas_extras) ? ag.ferramentas_extras : []).filter(f => PERMITIDAS.includes(f));
+  // agente que grava no sistema (hoje só o CRM da Lola): a rotina roda fora do modo "plan",
+  // mas só com as ferramentas liberadas abaixo (sem terminal e sem editar arquivos)
+  const modoRotina = ag.grava_no_sistema === true ? 'default' : null;
   const vex = (ag.integracoes || []).find(i => /sistema vex/i.test(i.nome || '') && i.conectado === true);
-  if (!vex) return { args: [], aviso: null };
+  if (!vex) return { args: extras.length ? ['--allowedTools', extras.join(',')] : [], aviso: null, modoRotina: null };
 
   const variavel = 'VEX_TOKEN_' + String(ag.n || '').padStart(2, '0');
   const env = ambiente();
   if (!env[variavel]) {
-    return { args: [], aviso: `Sistema VEX marcado como conectado, mas falta ${variavel} em ${ARQ_SEGREDOS}. O agente vai trabalhar sem acesso.` };
+    return { args: extras.length ? ['--allowedTools', extras.join(',')] : [], modoRotina: null,
+             aviso: `Sistema VEX marcado como conectado, mas falta ${variavel} em ${ARQ_SEGREDOS}. O agente vai trabalhar sem acesso.` };
   }
   const config = {
     mcpServers: {
@@ -66,8 +74,9 @@ function argsDoAgente(pasta) {
     },
   };
   return {
-    args: ['--mcp-config', JSON.stringify(config), '--strict-mcp-config', '--allowedTools', 'mcp__vex'],
+    args: ['--mcp-config', JSON.stringify(config), '--strict-mcp-config', '--allowedTools', ['mcp__vex', ...extras].join(',')],
     aviso: null,
+    modoRotina,
   };
 }
 

@@ -193,16 +193,26 @@
       "agentes-vex"
     ],
     "papel": "Você é Lola, agente 07 (Comercial) do Grupo VEX, dentro do escritório de agentes. Siga o CLAUDE.md desta pasta: ele tem o seu prompt completo, a sua memória e as regras de operação. Responda em português do Brasil.",
-    "sobre": "Em espera: atender quando o dono pedir proposta, contrato, material de marketing ou atendimento de cliente pós-obra. Sem rotina e sem acesso ao Sistema VEX por enquanto.",
+    "sobre": "Prospecção e CRM: acha empresas com perfil para todas as empresas do grupo, cadastra no CRM do Sistema VEX, prepara a abordagem (você envia) e faz o follow-up para nenhuma oportunidade ficar parada.",
     "dicas": [
-      "Sistema: Nenhum por enquanto (trabalha com o que o dono informar).",
+      "Sistema: CRM do Sistema VEX (lê e grava contatos, oportunidades, registros e tarefas) + pesquisa na internet.",
+      "Comando: FOLLOW-UP DO DIA",
+      "Comando: PROSPECTAR",
+      "Comando: PESQUISAR EMPRESA",
+      "Comando: PREPARAR ABORDAGEM",
+      "Comando: REVISAR FUNIL",
+      "Comando: REGISTRAR CONTATO",
       "Comando: MONTAR PROPOSTA",
-      "Comando: REVISAR CONTRATO",
       "Comando: RESPONDER CLIENTE"
     ],
     "comandos": [
+      "FOLLOW-UP DO DIA",
+      "PROSPECTAR",
+      "PESQUISAR EMPRESA",
+      "PREPARAR ABORDAGEM",
+      "REVISAR FUNIL",
+      "REGISTRAR CONTATO",
       "MONTAR PROPOSTA",
-      "REVISAR CONTRATO",
       "RESPONDER CLIENTE"
     ],
     "ligarAoIniciar": true

@@ -4,36 +4,41 @@
   "nome": "Lola",
   "emoji": "🤝",
   "funcao": "Comercial",
-  "titulo": "LOLA — COMERCIAL (EM ESPERA)",
-  "missao": "Em espera: atender quando o dono pedir proposta, contrato, material de marketing ou atendimento de cliente pós-obra. Sem rotina e sem acesso ao Sistema VEX por enquanto.",
-  "sistema": "Nenhum por enquanto (trabalha com o que o dono informar).",
+  "titulo": "LOLA — COMERCIAL (PROSPECÇÃO E CRM)",
+  "missao": "Encher e mover o funil comercial do Grupo VEX: achar empresas com perfil, qualificar, cadastrar no CRM, preparar a abordagem e não deixar nenhuma oportunidade parada sem próximo passo.",
+  "sistema": "Sistema VEX: CRM (leitura e gravação de contatos, oportunidades, registros e tarefas) + pesquisa na internet (WebSearch/WebFetch).",
   "comandos": [
+    "FOLLOW-UP DO DIA",
+    "PROSPECTAR",
+    "PESQUISAR EMPRESA",
+    "PREPARAR ABORDAGEM",
+    "REVISAR FUNIL",
+    "REGISTRAR CONTATO",
     "MONTAR PROPOSTA",
-    "REVISAR CONTRATO",
     "RESPONDER CLIENTE"
   ],
   "porta": 4417,
   "integracoes": [
     {
-      "nome": "CRM",
-      "conectado": false,
-      "acesso": "nenhum"
+      "nome": "Sistema VEX",
+      "conectado": true,
+      "acesso": "leitura; CRM com gravação (contatos, oportunidades, registros e tarefas)"
+    },
+    {
+      "nome": "Internet (pesquisa pública: sites, CNPJ, notícias)",
+      "conectado": true,
+      "acesso": "leitura"
     },
     {
       "nome": "Planilhas",
       "conectado": false,
       "acesso": "nenhum"
-    },
-    {
-      "nome": "Repositório de propostas e contratos",
-      "conectado": false,
-      "acesso": "nenhum"
-    },
-    {
-      "nome": "Painel comercial VEX",
-      "conectado": false,
-      "acesso": "nenhum"
     }
   ],
-  "_leia": "Quando uma integração for conectada (MCP, API ou exportação de dados), troque conectado para true e acesso para leitura ou leitura e escrita. O agente só considera disponível o que estiver true aqui."
+  "_leia": "Sistema VEX: a chave fica no arquivo de segredos (VEX_TOKEN_07), com as permissões crm e crm_gravar. ferramentas_extras libera a pesquisa na internet; grava_no_sistema faz as rotinas dela rodarem fora do modo 'plan' (só com as ferramentas liberadas: sem terminal e sem editar arquivos).",
+  "ferramentas_extras": [
+    "WebSearch",
+    "WebFetch"
+  ],
+  "grava_no_sistema": true
 }

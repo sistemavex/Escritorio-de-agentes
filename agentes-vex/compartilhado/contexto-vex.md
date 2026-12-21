@@ -46,6 +46,6 @@ Situação das integrações: ver `agente.json` de cada um. O Sistema VEX está 
 | 04 | Benício | Obras (prazo, RDO, campo, medição, mão de obra) | `04-coordenador-obras` |
 | 05 | Luíza | Suprimentos | `05-suprimentos-compras` |
 | 06 | Lúcia | Financeiro e controle de custos | `06-financeiro-custos` |
-| 07 | Lola | Comercial (em espera) | `07-comercial-contratos` |
+| 07 | Lola | Comercial (prospecção e CRM — única que grava, só no CRM) | `07-comercial-contratos` |
 
 Arquivados: 02 Rito, 03 Otto, 08 Ana Luíza e 09 Enrico (ver `../ARQUIVADOS.md`).

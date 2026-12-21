@@ -63,7 +63,7 @@ const EQUIPE_BAK = path.join(ROOT, 'data', 'equipe.bak.json');
   const SAIU_KEY = ['vex-planejamento', 'vex-controller', 'vex-marketing', 'vex-atendimento'];
   const FICA_SIS = ['vex-diretor-operacoes', 'vex-coordenador-obras', 'vex-suprimentos-compras', 'vex-financeiro-custos', 'vex-comercial-contratos'];
   const ROTINAS_ANTIGAS = ['r-01-alertas', 'r-02-restricoes', 'r-03-rdos', 'r-04-obras-do-dia', 'r-05-risco-falta', 'r-06-orcado-realizado'];
-  const NOMES = {"vex-diretor-operacoes": {"name": "Max", "role": "Gerente de projeto", "emoji": "🧭", "brief": "Garantir que as decisões e pendências das obras sejam resolvidas no prazo: priorizar, cobrar quem resolve e fechar a semana com o que avançou e o que travou."}, "vex-coordenador-obras": {"name": "Benício", "role": "Obras", "emoji": "🦺", "brief": "Manter cada obra no prazo e bem registrada: cronograma, RDO, impedimentos de campo, medição de serviço e mão de obra, com dono e prazo para cada problema."}, "vex-suprimentos": {"name": "Luíza", "role": "Suprimentos", "emoji": "📦", "brief": "Fazer o material certo chegar na obra antes da data de necessidade: solicitação → cotação → OC/OS → entrega → conferência → nota, sem pedido parado."}, "vex-financeiro": {"name": "Lúcia", "role": "Financeiro", "emoji": "💰", "brief": "Manter o caixa e o custo das obras sob controle: o que vence, o que está travado por documento, o que estourou o orçado e o que precisa ser apropriado ou corrigido."}, "vex-comercial": {"name": "Lola", "role": "Comercial", "emoji": "🤝", "brief": "Em espera: atender quando o dono pedir proposta, contrato, material de marketing ou atendimento de cliente pós-obra. Sem rotina e sem acesso ao Sistema VEX por enquanto."}};
+  const NOMES = {"vex-diretor-operacoes": {"name": "Max", "role": "Gerente de projeto", "emoji": "🧭", "brief": "Garantir que as decisões e pendências das obras sejam resolvidas no prazo: priorizar, cobrar quem resolve e fechar a semana com o que avançou e o que travou."}, "vex-coordenador-obras": {"name": "Benício", "role": "Obras", "emoji": "🦺", "brief": "Manter cada obra no prazo e bem registrada: cronograma, RDO, impedimentos de campo, medição de serviço e mão de obra, com dono e prazo para cada problema."}, "vex-suprimentos": {"name": "Luíza", "role": "Suprimentos", "emoji": "📦", "brief": "Fazer o material certo chegar na obra antes da data de necessidade: solicitação → cotação → OC/OS → entrega → conferência → nota, sem pedido parado."}, "vex-financeiro": {"name": "Lúcia", "role": "Financeiro", "emoji": "💰", "brief": "Manter o caixa e o custo das obras sob controle: o que vence, o que está travado por documento, o que estourou o orçado e o que precisa ser apropriado ou corrigido."}, "vex-comercial": {"name": "Lola", "role": "Comercial", "emoji": "🤝", "brief": "Prospecção e CRM: acha empresas com perfil para todas as empresas do grupo, cadastra no CRM do Sistema VEX, prepara a abordagem (você envia) e faz o follow-up para nenhuma oportunidade ficar parada."}};
   const lerJ = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
   const gravarJ = (f, d) => fs.writeFileSync(f, JSON.stringify(d, null, 2) + '\n');
   try {
@@ -96,6 +96,42 @@ const EQUIPE_BAK = path.join(ROOT, 'data', 'equipe.bak.json');
     console.log('  Equipe de 5 agentes aplicada (Max, Benício, Luíza, Lúcia, Lola).');
   } catch (e) {
     console.error('  Não consegui aplicar a equipe de 5 agentes:', e.message);
+  }
+})();
+
+// (21/12/2026) Lola ativada: prospecção e CRM. Roda uma vez por máquina, depois do ajuste da equipe de 5.
+(function migrarLolaCrm() {
+  const MIG = path.join(ROOT, 'data', 'migracoes.json');
+  let feitas = {};
+  try { feitas = JSON.parse(fs.readFileSync(MIG, 'utf8')); } catch (e) { /* primeira vez */ }
+  if (feitas['lola-crm']) return;
+  const lerJ = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+  const gravarJ = (f, d) => fs.writeFileSync(f, JSON.stringify(d, null, 2) + '\n');
+  try {
+    const exemplo = lerJ(path.join(ROOT, 'data', 'sistemas.exemplo.json'))['vex-comercial-contratos'];
+    if (exemplo && fs.existsSync(REGISTRO)) {
+      const reg = lerJ(REGISTRO);
+      if (reg['vex-comercial-contratos']) for (const c of ['sobre', 'dicas', 'comandos']) reg['vex-comercial-contratos'][c] = exemplo[c];
+      gravarJ(REGISTRO, reg);
+    }
+    if (exemplo && fs.existsSync(EQUIPE)) {
+      const eq = lerJ(EQUIPE);
+      const lola = Array.isArray(eq.team) && eq.team.find(a => a.key === 'vex-comercial');
+      if (lola) { lola.brief = exemplo.sobre; gravarJ(EQUIPE, eq); }
+    }
+    const ROT = path.join(ROOT, 'data', 'rotinas.json');
+    if (fs.existsSync(ROT)) {
+      const d = lerJ(ROT);
+      const novas = (lerJ(path.join(ROOT, 'data', 'rotinas.exemplo.json')).rotinas || []).filter(r => r.id.startsWith('r2-lola'));
+      d.rotinas = d.rotinas || [];
+      for (const r of novas) if (!d.rotinas.some(x => x.id === r.id)) d.rotinas.push(r);
+      gravarJ(ROT, d);
+    }
+    feitas['lola-crm'] = new Date().toISOString();
+    gravarJ(MIG, feitas);
+    console.log('  Lola ativada: prospecção e CRM (3 rotinas novas).');
+  } catch (e) {
+    console.error('  Não consegui ativar a Lola:', e.message);
   }
 })();
 

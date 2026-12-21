@@ -61,7 +61,7 @@ const ROSTER = (() => {
       look: { skin: '#7a4a2c', hair: '#140f0c', style: 'cacheado', shirt: '#1b2856', pants: '#1b2030', glasses: 'redondo', beard: null } },
     { key: 'vex-comercial', name: 'Lola', role: 'Comercial', emoji: '🤝', cat: 'sugerido',
       sistema: 'vex-comercial-contratos', system: '07 · Lola — Comercial',
-      desc: 'Em espera: atender quando o dono pedir proposta, contrato, material de marketing ou atendimento de cliente pós-obra. Sem rotina e sem acesso ao Sistema VEX por enquanto.',
+      desc: 'Prospecção e CRM: acha empresas com perfil para todas as empresas do grupo, cadastra no CRM do Sistema VEX, prepara a abordagem (você envia) e faz o follow-up para nenhuma oportunidade ficar parada.',
       why: 'Agente 07 do Grupo VEX: prompt completo, memória e comandos rápidos na pasta agentes-vex/.',
       look: { skin: '#e0a878', hair: '#6b4423', style: 'chanel', shirt: '#2f8f94', pants: '#26304a', glasses: null, beard: null } },
   ];

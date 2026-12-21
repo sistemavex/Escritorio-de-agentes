@@ -89,10 +89,13 @@ function executar(r, agendada, manual) {
       (dep.WHATS && dep.WHATS.ligado() ?
         `\n\nNo FINAL da resposta, escreva um bloco para o grupo da equipe no WhatsApp, entre as linhas <<<WHATSAPP e WHATSAPP>>>: ` +
         `até 10 linhas, só os pontos principais com número e obra, e as ações com responsável. Sem tabelas; use *negrito* do WhatsApp e "•" nas listas.` : '');
-    const args = ['-p', '--output-format', 'json', '--permission-mode', 'plan',
+    const integ = dep.INTEGRACOES.argsDoAgente(s.pasta);
+    // agente que grava no sistema (Lola, CRM) roda a rotina em "default": no -p, só as ferramentas
+    // liberadas em --allowedTools funcionam (sem terminal e sem editar arquivos)
+    const args = ['-p', '--output-format', 'json', '--permission-mode', integ.modoRotina || 'plan',
                   '--append-system-prompt', s.papel || ('Você é ' + nome + ', agente do escritório. Responda em português do Brasil.')];
     for (const d of s.compartilhar || []) args.push('--add-dir', d);
-    args.push(...dep.INTEGRACOES.argsDoAgente(s.pasta).args);
+    args.push(...integ.args);
 
     let saida = '', erroSaida = '';
     let proc;

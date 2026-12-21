@@ -34,7 +34,7 @@
     { key: 'vex-coordenador-obras', name: 'Benício', role: 'Obras', emoji: '🦺', sistema: 'vex-coordenador-obras', system: '04 · Benício — Obras', desc: 'Manter cada obra no prazo e bem registrada: cronograma, RDO, impedimentos de campo, medição de serviço e mão de obra, com dono e prazo para cada problema.' },
     { key: 'vex-suprimentos', name: 'Luíza', role: 'Suprimentos', emoji: '📦', sistema: 'vex-suprimentos-compras', system: '05 · Luíza — Suprimentos', desc: 'Fazer o material certo chegar na obra antes da data de necessidade: solicitação → cotação → OC/OS → entrega → conferência → nota, sem pedido parado.' },
     { key: 'vex-financeiro', name: 'Lúcia', role: 'Financeiro', emoji: '💰', sistema: 'vex-financeiro-custos', system: '06 · Lúcia — Financeiro', desc: 'Manter o caixa e o custo das obras sob controle: o que vence, o que está travado por documento, o que estourou o orçado e o que precisa ser apropriado ou corrigido.' },
-    { key: 'vex-comercial', name: 'Lola', role: 'Comercial', emoji: '🤝', sistema: 'vex-comercial-contratos', system: '07 · Lola — Comercial', desc: 'Em espera: atender quando o dono pedir proposta, contrato, material de marketing ou atendimento de cliente pós-obra. Sem rotina e sem acesso ao Sistema VEX por enquanto.' },
+    { key: 'vex-comercial', name: 'Lola', role: 'Comercial', emoji: '🤝', sistema: 'vex-comercial-contratos', system: '07 · Lola — Comercial', desc: 'Prospecção e CRM: acha empresas com perfil para todas as empresas do grupo, cadastra no CRM do Sistema VEX, prepara a abordagem (você envia) e faz o follow-up para nenhuma oportunidade ficar parada.' },
   ];
 
   // mesma aparência das vagas no escritório isométrico (js/roster.js)

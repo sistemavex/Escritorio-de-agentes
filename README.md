@@ -58,7 +58,7 @@ Cada um tem uma pasta em `agentes-vex/` com:
 | 04 | Benício | Obras (prazo, RDO, campo, medição, mão de obra) | 4414 | seg–sex 8h obras do dia; seg 9h prazos |
 | 05 | Luíza | Suprimentos | 4415 | seg–sex 8h15 risco de falta |
 | 06 | Lúcia | Financeiro e controle de custos | 4416 | seg e qui 8h30 contas; sex 16h orçado × realizado |
-| 07 | Lola | Comercial (em espera) | 4417 | — |
+| 07 | Lola | Comercial (prospecção e CRM) | 4417 | seg–sex 9h follow-up; seg 10h funil; ter e qui 14h prospecção |
 
 Arquivados em 21/12/2026: 02 Rito (planejamento → Benício), 03 Otto (controller → Benício e Lúcia),
 08 Ana Luíza e 09 Enrico (→ Lola). As pastas continuam no repositório só como histórico; a memória local

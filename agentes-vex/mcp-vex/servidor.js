@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /*
- * Servidor MCP do Sistema VEX para os agentes do Escritório — SOMENTE LEITURA, sem dependências.
+ * Servidor MCP do Sistema VEX para os agentes do Escritório — leitura, sem dependências.
+ * Única gravação: CRM (ferramenta crm_gravar), e só para a chave com a permissão "crm_gravar" (Lola).
  * O Claude Code inicia este arquivo (stdio) quando o agente tem "Sistema VEX" conectado no agente.json.
  *
  * Variáveis (o escritório passa sozinho, vindas do arquivo de segredos):
@@ -30,17 +31,32 @@ const FERRAMENTAS = [
   { name: 'alertas', recurso: 'alertas', description: 'Alertas abertos das obras e previsão de prazo (obras caminhando para atraso, atividades que vão atrasar, atividades que não começaram).', props: { obra } },
   { name: 'financeiro', recurso: 'financeiro', description: 'Financeiro da empresa: contas a pagar por faixa (atrasadas, hoje, resto desta semana, próxima semana, depois) com as maiores de cada faixa, mão de obra estimada da semana por obra, fluxo de caixa das próximas 8 semanas e projeção ao término de cada obra. Agente restrito a algumas obras vê só as contas e o término delas, sem o fluxo da empresa.', props: { data: data('Data de referência; padrão: hoje') } },
   { name: 'decisoes', recurso: 'decisoes', description: 'Caixa de decisões do dia (a mesma mensagem das 7h no grupo VEX Pendências): o que depende da gestão — aprovar/decidir (OC/OS, cotação aprovada sem OC, solicitações, medições), pagamentos de hoje e atrasados, compras que podem parar a obra, notificações sem ciência do contratado, RDOs sem aprovação há mais de 3 dias, apontamentos de visita técnica em aberto, atividades atrasadas e alertas. Com semanal=1, inclui o resumo da semana (custo previsto, obras caminhando para atraso, contratos com 90% medido, recibos, dias sem diário). Só para agente com acesso a todas as obras.', props: { data: data('Dia de referência; padrão: hoje'), semanal: { type: 'string', enum: ['0', '1'], description: '1 = inclui o resumo da semana' } } },
+  { name: 'crm', recurso: 'crm', description: 'CRM comercial do Grupo VEX: funil por estágio (novo_lead, qualificacao, proposta_enviada, negociacao, ganho, perdido) com quantidade e valor, por empresa do grupo (Vexor, EAP, Sistema VEX, VEX View…), oportunidades ABERTAS com contato, proposta ligada, último registro, dias_sem_contato, parada (7+ dias sem registro) e próxima tarefa; tarefas vencidas, de hoje e dos próximos 7 dias; ganhas e perdidas dos últimos 90 dias; lista de contatos (para conferir repetido antes de cadastrar).', props: { estagio: { type: 'string', enum: ['novo_lead', 'qualificacao', 'proposta_enviada', 'negociacao'], description: 'Filtra as abertas por estágio' }, empresa: { type: 'string', description: 'Parte do nome da empresa do grupo (ex.: "vexor", "eap")' }, busca: { type: 'string', description: 'Parte do nome do contato, da empresa cliente, do CNPJ ou do título' } } },
+  { name: 'crm_gravar', recurso: 'crm_gravar', metodo: 'POST', caminho: 'crm', escrita: true, description: 'GRAVA no CRM do Sistema VEX (uma ação por chamada). Ações: novo_contato {nome, empresa_cliente, documento (CNPJ/CPF), cargo, email, telefone, observacoes} — se já existir (CNPJ, e-mail, telefone ou nome+empresa) NÃO duplica e devolve o existente; completar_contato {contato_id, …} — só preenche campo vazio; nova_oportunidade {contato_id, titulo, empresa (do grupo: Vexor, EAP, Sistema VEX, VEX View), estagio novo_lead|qualificacao, valor_estimado?, origem?, data_prevista_fechamento?}; registrar_interacao {oportunidade_id, tipo ligacao|reuniao|whatsapp|email|visita|nota, descricao, data?}; nova_tarefa {oportunidade_id, titulo, data_vencimento}; concluir_tarefa {tarefa_id}; mudar_estagio {oportunidade_id, estagio novo_lead|qualificacao|proposta_enviada|negociacao, motivo}. Proibido: apagar, marcar ganho/perdido, reabrir, trocar dado já gravado. Ids vêm da ferramenta crm.', props: {
+    acao: { type: 'string', enum: ['novo_contato', 'completar_contato', 'nova_oportunidade', 'registrar_interacao', 'nova_tarefa', 'concluir_tarefa', 'mudar_estagio'] },
+    contato_id: { type: 'string' }, oportunidade_id: { type: 'string' }, tarefa_id: { type: 'string' },
+    nome: { type: 'string' }, empresa_cliente: { type: 'string' }, documento: { type: 'string' }, cargo: { type: 'string' },
+    email: { type: 'string' }, telefone: { type: 'string' }, observacoes: { type: 'string' },
+    titulo: { type: 'string' }, empresa: { type: 'string', description: 'Empresa do GRUPO que vai atender' },
+    estagio: { type: 'string', enum: ['novo_lead', 'qualificacao', 'proposta_enviada', 'negociacao'] },
+    valor_estimado: { type: 'number' }, origem: { type: 'string' }, data_prevista_fechamento: data('Previsão de fechamento'),
+    tipo: { type: 'string', enum: ['ligacao', 'reuniao', 'whatsapp', 'email', 'visita', 'nota'] }, descricao: { type: 'string' },
+    data: data('Data do contato (padrão: agora)'), data_vencimento: data('Vencimento da tarefa'), motivo: { type: 'string' },
+  } },
 ];
 
-async function chamarApi(recurso, args) {
+async function chamarApi(recurso, args, metodo) {
   if (!TOKEN) throw new Error('Sem chave do Sistema VEX (VEX_AGENTE_TOKEN). Confira o arquivo de segredos do escritório.');
   const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(args || {})) if (v !== undefined && v !== null && String(v).trim() !== '') q.set(k, String(v).trim());
+  const post = metodo === 'POST';
+  if (!post) for (const [k, v] of Object.entries(args || {})) if (v !== undefined && v !== null && String(v).trim() !== '') q.set(k, String(v).trim());
   const url = `${API}/api/agentes/${recurso}${q.toString() ? '?' + q : ''}`;
   const ctrl = new AbortController();
   const corta = setTimeout(() => ctrl.abort(), 45000);
   try {
-    const r = await fetch(url, { headers: { Authorization: 'Bearer ' + TOKEN }, signal: ctrl.signal });
+    const opcoes = { headers: { Authorization: 'Bearer ' + TOKEN }, signal: ctrl.signal };
+    if (post) { opcoes.method = 'POST'; opcoes.headers['Content-Type'] = 'application/json'; opcoes.body = JSON.stringify(args || {}); }
+    const r = await fetch(url, opcoes);
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.ok === false) throw new Error(`Sistema VEX respondeu ${r.status}: ${j.erro || 'erro'}`);
     return j;
@@ -69,7 +85,7 @@ async function tratar(msg) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'vex', version: '1.0.0' },
-        instructions: 'Ferramentas de LEITURA do Sistema VEX (obras, RDOs, cronograma, pendências, suprimentos, custos, alertas). Não gravam nada. Cite a data da consulta e não invente dados que não vieram daqui.',
+        instructions: 'Ferramentas do Sistema VEX (obras, RDOs, cronograma, pendências, suprimentos, custos, alertas, CRM). Todas só leem, menos crm_gravar (CRM, só para quem tem a permissão). Cite a data da consulta e não invente dados que não vieram daqui.',
       });
     case 'ping':
       return responde({});
@@ -77,15 +93,15 @@ async function tratar(msg) {
       const lista = await ferramentasPermitidas();
       return responde({ tools: lista.map(f => ({
         name: f.name, description: f.description, inputSchema: esquema(f.props),
-        annotations: { title: f.name, readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+        annotations: { title: f.name, readOnlyHint: !f.escrita, destructiveHint: false, idempotentHint: !f.escrita, openWorldHint: false },
       })) });
     }
     case 'tools/call': {
       const f = FERRAMENTAS.find(x => x.name === (params && params.name));
       if (!f) return falha(-32602, 'Ferramenta desconhecida: ' + (params && params.name));
       try {
-        const j = await chamarApi(f.recurso, (params && params.arguments) || {});
-        const texto = JSON.stringify({ consultado_em: j.consultado_em, dados: j.dados });
+        const j = await chamarApi(f.caminho || f.recurso, (params && params.arguments) || {}, f.metodo);
+        const texto = JSON.stringify({ consultado_em: j.consultado_em || j.gravado_em, dados: j.dados });
         return responde({ content: [{ type: 'text', text: texto.length > 90000 ? texto.slice(0, 90000) + ' …(cortado: filtre por obra ou período)' : texto }] });
       } catch (e) {
         return responde({ content: [{ type: 'text', text: 'Erro: ' + e.message }], isError: true });
