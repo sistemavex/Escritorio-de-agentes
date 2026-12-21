@@ -29,13 +29,12 @@
   const rooms = [
     { id: 'ceo', n: '01', name: 'Sala do CEO', sub: 'Thiago Siqueira', x0: 0, y0: 0, x1: 5.6, y1: 4.2, floor: 'oak', ceil: 'forro', occ: 1, cap: '1 posto + 5 lugares' },
     { id: 'agrovex', n: '02', name: 'AGROVEX', sub: 'gestão rural', x0: 0, y0: 4.2, x1: 5.6, y1: 7.4, floor: 'oak', ceil: 'forro', occ: 3, cap: '3 postos + mesa' },
-    { id: 'recepcao', n: '03', name: 'Recepção', x0: 0, y0: 7.4, x1: 5.6, y1: 13, floor: 'concrete', ceil: 'exposed', occ: 1, cap: '1 posto + 2 espera' },
-    { id: 'operacoes', n: '04', name: 'Centro de Operações', short: 'Centro de Operações', x0: 5.6, y0: 0, x1: 12.6, y1: 7.4, floor: 'concrete', ceil: 'exposed', occ: 6, cap: '6 consoles + daily' },
+    { id: 'recepcao', n: '03', name: 'Recepção', x0: 0, y0: 7.4, x1: 6.8, y1: 13, floor: 'concrete', ceil: 'exposed', occ: 1, cap: '1 posto + 2 espera' },
+    { id: 'operacoes', n: '04', name: 'Centro de Operações', short: 'Centro de Operações', x0: 5.6, y0: 0, x1: 12.6, y1: 7.4, floor: 'concrete', ceil: 'exposed', occ: 6, cap: '6 consoles + daily + TI' },
     { id: 'combinae', n: '05', name: 'COMBINAÊ', sub: 'profissionais e oportunidades', x0: 12.6, y0: 0, x1: W, y1: 3.6, floor: 'concrete', ceil: 'forro', occ: 3, cap: '3 postos + mesa' },
     { id: 'copa', n: '06', name: 'Copa', sub: 'convivência', x0: 12.6, y0: 3.6, x1: W, y1: 7.4, floor: 'porcelain', ceil: 'exposed', occ: 0, cap: '8 lugares' },
-    { id: 'galeria', n: '07', name: 'Galeria', sub: 'circulação', x0: 5.6, y0: 7.4, x1: W, y1: 8.9, floor: 'concrete', ceil: 'exposed', occ: 0 },
-    { id: 'reuniao', n: '08', name: 'Reunião', x0: 5.6, y0: 8.9, x1: 10.6, y1: 13, floor: 'carpet', ceil: 'forro', occ: 0, cap: '9 lugares' },
-    { id: 'apoio', n: '09', name: 'Apoio / TI', x0: 10.6, y0: 8.9, x1: 11.8, y1: 13, floor: 'concrete', ceil: 'forro', occ: 0 },
+    { id: 'galeria', n: '07', name: 'Galeria', sub: 'circulação', x0: 6.8, y0: 7.4, x1: W, y1: 8.9, floor: 'concrete', ceil: 'exposed', occ: 0 },
+    { id: 'reuniao', n: '08', name: 'Reunião', x0: 6.8, y0: 8.9, x1: 11.8, y1: 13, floor: 'carpet', ceil: 'forro', occ: 0, cap: '9 lugares' },
     { id: 'wcf', n: '10', name: 'WC Fem.', sub: 'acessível', x0: 11.8, y0: 8.9, x1: 13.5, y1: 13, floor: 'porcelain', ceil: 'forro', occ: 0 },
     { id: 'wcm', n: '11', name: 'WC Masc.', sub: 'acessível', x0: 13.5, y0: 8.9, x1: 15.2, y1: 13, floor: 'porcelain', ceil: 'forro', occ: 0 },
     { id: 'jogos', n: '12', name: 'Jogos', sub: 'descompressão', x0: 15.2, y0: 8.9, x1: W, y1: 13, floor: 'concrete', ceil: 'exposed', occ: 0, cap: '5 pessoas' },
@@ -43,7 +42,7 @@
   rooms.forEach(r => { r.area = +((r.x1 - r.x0) * (r.y1 - r.y0)).toFixed(2); });
 
   // Zoneamento acústico usado na planta (camada "Ruído").
-  const noise = { ceo: 'quiet', agrovex: 'quiet', reuniao: 'quiet', combinae: 'medium', recepcao: 'medium', operacoes: 'medium', galeria: 'medium', apoio: 'medium', wcf: 'buffer', wcm: 'buffer', copa: 'loud', jogos: 'loud' };
+  const noise = { ceo: 'quiet', agrovex: 'quiet', reuniao: 'quiet', combinae: 'medium', recepcao: 'medium', operacoes: 'medium', galeria: 'medium', wcf: 'buffer', wcm: 'buffer', copa: 'loud', jogos: 'loud' };
 
   /*
    * Vedações. Todas ortogonais.
@@ -66,22 +65,20 @@
     { id: 'ceo-s', axis: 'h', c: 4.2, a: 0, b: 5.6, type: 'glass', frost: true },
     { id: 'agro-l', axis: 'v', c: 5.6, a: 4.2, b: 7.4, type: 'glass', open: [{ a: 6.35, b: 7.25, kind: 'glassdoor', hinge: 'end', into: -1 }] },
     { id: 'heroi', axis: 'h', c: 7.4, a: 0, b: 5.6, type: 'glass', frost: true, open: [{ a: 0.2, b: 1.1, kind: 'glassdoor', hinge: 'start', into: -1 }] },
-    { id: 'rec-acesso', axis: 'v', c: 5.6, a: 7.4, b: 8.9, type: 'glass', open: [{ a: 7.65, b: 8.65, kind: 'glassdoor', hinge: 'start', into: 1, label: 'acesso controlado' }] },
-    { id: 'reu-o', axis: 'v', c: 5.6, a: 8.9, b: 13.0, type: 'glass', frost: true, open: [{ a: 9.1, b: 10.0, kind: 'glassdoor', hinge: 'start', into: 1 }] },
+    { id: 'rec-acesso', axis: 'v', c: 6.8, a: 7.4, b: 8.9, type: 'glass', open: [{ a: 7.65, b: 8.65, kind: 'glassdoor', hinge: 'start', into: 1, label: 'acesso controlado' }] },
+    { id: 'reu-o', axis: 'v', c: 6.8, a: 8.9, b: 13.0, type: 'glass', frost: true, open: [{ a: 9.1, b: 10.0, kind: 'glassdoor', hinge: 'start', into: 1 }] },
     // centro de operações x galeria, COMBINAÊ, copa
-    { id: 'ops-s', axis: 'h', c: 7.4, a: 5.6, b: 12.6, type: 'glass', open: [{ a: 5.65, b: 6.95, kind: 'open' }, { a: 10.0, b: 11.0, kind: 'open' }] },
+    { id: 'ops-s', axis: 'h', c: 7.4, a: 5.6, b: 12.6, type: 'glass', open: [{ a: 5.75, b: 6.65, kind: 'glassdoor', hinge: 'start', into: -1 }, { a: 10.0, b: 11.0, kind: 'open' }] },
     { id: 'ops-comb', axis: 'v', c: 12.6, a: 0, b: 3.6, type: 'glass', frost: true, open: [{ a: 0.25, b: 1.15, kind: 'glassdoor', hinge: 'start', into: 1, label: 'acesso controlado' }] },
     { id: 'ops-copa', axis: 'v', c: 12.6, a: 3.6, b: 7.4, type: 'glass' },
     { id: 'comb-s', axis: 'h', c: 3.6, a: 12.6, b: W, type: 'glass', base: 1.1, frost: true },
     { id: 'copa-s', axis: 'h', c: 7.4, a: 12.6, b: W, type: 'glass', open: [{ a: 12.8, b: 13.7, kind: 'glassdoor', hinge: 'start', into: -1 }] },
     // faixa sul
-    { id: 'reu-n', axis: 'h', c: 8.9, a: 5.6, b: 10.6, type: 'glass', frost: true, open: [{ a: 9.6, b: 10.5, kind: 'glassdoor', hinge: 'end', into: 1 }] },
-    { id: 'apo-n', axis: 'h', c: 8.9, a: 10.6, b: 11.8, type: 'glass', frost: true, open: [{ a: 10.75, b: 11.55, kind: 'glassdoor', hinge: 'start', into: 1 }] },
+    { id: 'reu-n', axis: 'h', c: 8.9, a: 6.8, b: 11.8, type: 'glass', frost: true, open: [{ a: 10.8, b: 11.7, kind: 'glassdoor', hinge: 'end', into: 1 }] },
     { id: 'wcf-n', axis: 'h', c: 8.9, a: 11.8, b: 13.5, type: 'drywall', open: [{ a: 11.95, b: 12.85, kind: 'slide', into: -1 }] },
     { id: 'wcm-n', axis: 'h', c: 8.9, a: 13.5, b: 15.2, type: 'drywall', open: [{ a: 13.65, b: 14.55, kind: 'slide', into: -1 }] },
     { id: 'jog-n', axis: 'h', c: 8.9, a: 15.2, b: W, type: 'glass', open: [{ a: 15.4, b: 16.3, kind: 'glassdoor', hinge: 'start', into: 1 }] },
-    { id: 'reu-l', axis: 'v', c: 10.6, a: 8.9, b: 13.0, type: 'glass', frost: true },
-    { id: 'apo-l', axis: 'v', c: 11.8, a: 8.9, b: 13.0, type: 'drywall' },
+    { id: 'reu-l', axis: 'v', c: 11.8, a: 8.9, b: 13.0, type: 'acoustic' },
     { id: 'wc-div', axis: 'v', c: 13.5, a: 8.9, b: 13.0, type: 'drywall' },
     { id: 'jog-o', axis: 'v', c: 15.2, a: 8.9, b: 13.0, type: 'acoustic' },
   ];
@@ -102,12 +99,13 @@
   add({ t: 'balcao', x: 1.7, y: 8.55, w: 2.6, d: 0.7, room: 'recepcao' });
   add({ t: 'chair', x: 3.0, y: 8.05, r: 180 });
   add({ t: 'monitor', x: 2.75, y: 8.62, w: 0.5, r: 180, h0: 1.06 });
-  add({ t: 'rug', x: 3.75, y: 10.0, w: 1.75, d: 2.85, cor: 0x1f3d42 });
-  add({ t: 'armchair', x: 5.0, y: 10.6, r: 270 });
-  add({ t: 'armchair', x: 5.0, y: 12.2, r: 270 });
-  add({ t: 'sidetable', x: 5.0, y: 11.4, s: 0.5 });
-  add({ t: 'revistas', x: 3.95, y: 12.62, w: 0.95, d: 0.3, h: 1.25 });
+  add({ t: 'rug', x: 4.55, y: 10.75, w: 1.95, d: 2.1, cor: 0x1f3d42 });
+  add({ t: 'armchair', x: 5.1, y: 12.4, r: 0 });
+  add({ t: 'armchair', x: 6.05, y: 12.4, r: 0 });
+  add({ t: 'sidetable', x: 5.57, y: 11.55, s: 0.5 });
+  add({ t: 'revistas', x: 3.88, y: 12.62, w: 0.75, d: 0.3, h: 1.25 });
   add({ t: 'plant', x: 1.75, y: 12.6, s: 0.55, h: 1.6 });
+  add({ t: 'panel', x: 6.62, y: 10.12, w: 0.12, d: 2.78, h: 2.85, mat: 'grafite' }); // parede do AGROVEX
 
   // 02 AGROVEX — 3 postos voltados para o norte, mesa redonda para receber a fazenda
   [0.75, 2.35, 3.95].forEach((x) => {
@@ -149,7 +147,7 @@
   add({ t: 'stool', x: 8.9, y: 7.08 });
   add({ t: 'booth', x: 11.1, y: 6.15, w: 1.1, d: 1.1 });
   add({ t: 'plant', x: 6.35, y: 0.42, s: 0.5, h: 1.5 });
-  add({ t: 'plant', x: 11.75, y: 0.45, s: 0.55, h: 1.6 });
+  add({ t: 'plant', x: 11.3, y: 0.42, s: 0.5, h: 1.6 });
 
   // 05 COMBINAÊ — 3 postos, painel da marca e mesa de conversa junto à fachada
   add({ t: 'panel', x: 12.7, y: 1.35, w: 0.12, d: 2.15, h: 2.6, mat: 'petroleo' });
@@ -178,20 +176,19 @@
   add({ t: 'plant', x: 17.9, y: 6.9, s: 0.5, h: 1.3 });
 
   // 09 REUNIÃO — mesa 2,80 x 1,20 m, 9 lugares
-  add({ t: 'table', x: 6.4, y: 10.35, w: 2.8, d: 1.2, mat: 'oak' });
-  [6.75, 7.45, 8.15, 8.85].forEach(x => {
+  add({ t: 'table', x: 7.6, y: 10.35, w: 2.8, d: 1.2, mat: 'oak' });
+  [7.95, 8.65, 9.35, 10.05].forEach(x => {
     add({ t: 'chair', x, y: 9.93, r: 180, kind: 'meeting' });
     add({ t: 'chair', x, y: 11.97, r: 0, kind: 'meeting' });
   });
-  add({ t: 'chair', x: 6.0, y: 10.95, r: 90, kind: 'meeting' });
-  add({ t: 'panel', x: 10.33, y: 9.9, w: 0.12, d: 2.1, h: 2.3, mat: 'oakPanel' });
-  add({ t: 'credenza', x: 9.85, y: 10.2, w: 0.42, d: 1.5, h: 0.6, mat: 'oakDark' });
-  add({ t: 'plant', x: 10.15, y: 12.6, s: 0.45, h: 1.2 });
+  add({ t: 'chair', x: 7.2, y: 10.95, r: 90, kind: 'meeting' });
+  add({ t: 'panel', x: 11.53, y: 9.9, w: 0.12, d: 2.1, h: 2.3, mat: 'oakPanel' });
+  add({ t: 'credenza', x: 11.05, y: 10.2, w: 0.42, d: 1.5, h: 0.6, mat: 'oakDark' });
+  add({ t: 'plant', x: 11.35, y: 12.6, s: 0.45, h: 1.2 });
 
-  // 10 APOIO / TI
-  add({ t: 'printer', x: 10.68, y: 9.35, w: 0.6, d: 0.55 });
-  add({ t: 'shelf', x: 10.68, y: 10.1, w: 0.4, d: 1.9, h: 2.0 });
-  add({ t: 'rack', x: 11.1, y: 12.3, w: 0.6, d: 0.6, h: 1.25 });
+  // APOIO / TI — impressora e rack junto aos armários do centro de operações
+  add({ t: 'printer', x: 5.68, y: 4.3, w: 0.6, d: 0.55 });
+  add({ t: 'rack', x: 5.68, y: 5.0, w: 0.6, d: 0.6, h: 1.25 });
 
   // 11/12 BANHEIROS (acessíveis, com ducha para equipe que volta de obra)
   [[11.8, 'wcf'], [13.5, 'wcm']].forEach(([x0, id]) => {
@@ -222,24 +219,31 @@
   wi({ kind: 'finish', mat: 'ripado', face: 'S', p: 7.59, a0: 1.4, a1: 4.6, z0: 0, z1: 3.0 });
   wi({ kind: 'logo', logo: 'grupo-vex', face: 'S', p: 7.6, a0: 2.2, a1: 3.8, z0: 1.25, z1: 2.85, plate: 'lightbox' });
   wi({ kind: 'screen', content: 'totem', face: 'S', p: 7.6, a0: 4.83, a1: 5.45, z0: 0.62, z1: 1.86 });
-  // Recepção — parede do ecossistema: as 6 empresas em caixas de luz e o AGROVEX em painel próprio
+  // Recepção — parede do ecossistema: as 6 empresas em caixas de luz (o AGROVEX tem parede própria em frente)
   wi({ kind: 'finish', mat: 'cor', cor: 0x20292d, face: 'L', p: 0.005, a0: 7.48, a1: 12.95, z0: 0, z1: H });
   const eco = ['sistema-vex', 'eap-goiania', 'vexor-engenharia', 'vex-view', 'combinae', 'avesso'];
   // na parede oeste, o que está à esquerda de quem olha tem y maior
   eco.forEach((k, i) => {
-    const col = i % 3, lin = Math.floor(i / 3), c = 12.12 - col * 1.4, z1 = 2.28 - lin * 0.88;
-    wi({ kind: 'logo', logo: k, face: 'L', p: 0.03, a0: c - 0.64, a1: c + 0.64, z0: z1 - 0.76, z1, plate: 'lightbox' });
+    const col = i % 3, lin = Math.floor(i / 3), c = 11.93 - col * 1.71, z1 = 2.4 - lin * 0.91;
+    wi({ kind: 'logo', logo: k, face: 'L', p: 0.03, a0: c - 0.8, a1: c + 0.8, z0: z1 - 0.83, z1, plate: 'lightbox' });
   });
-  wi({ kind: 'texto', texto: 'UM ECOSSISTEMA, UM PADRÃO', cor: '#ffffff', face: 'L', p: 0.03, a0: 8.7, a1: 12.76, z0: 2.4, z1: 2.88 });
-  wi({ kind: 'finish', mat: 'cor', cor: 0x0c3b29, face: 'L', p: 0.012, a0: 7.5, a1: 8.56, z0: 0, z1: H });
-  wi({ kind: 'logo', logo: 'agrovex', face: 'L', p: 0.03, a0: 7.56, a1: 8.5, z0: 1.4, z1: 2.28, plate: 'lightbox' });
-  wi({ kind: 'texto', texto: 'TECNOLOGIA SISTEMA VEX', cor: '#ffffff', face: 'L', p: 0.03, a0: 7.56, a1: 8.5, z0: 1.2, z1: 1.34 });
-  wi({ kind: 'quadro', img: 'capa-avesso', face: 'O', p: 5.56, a0: 10.95, a1: 11.85, z0: 1.15, z1: 2.25 });
+  wi({ kind: 'texto', texto: 'UM ECOSSISTEMA, UM PADRÃO', cor: '#ffffff', face: 'L', p: 0.03, a0: 7.9, a1: 12.55, z0: 2.47, z1: 3.0 });
+  // Recepção — parede do AGROVEX: mascote inteiro sobre a base, marca ao lado
+  wi({ kind: 'finish', mat: 'cor', cor: 0x0c3b29, face: 'O', p: 6.615, a0: 10.12, a1: 12.9, z0: 0.02, z1: 2.85 });
+  wi({ kind: 'recorte', img: 'bento', face: 'O', p: 6.61, a0: 10.22, a1: 11.32, z0: 0.95, z1: 2.5 });
+  wi({ kind: 'finish', mat: 'cor', cor: 0xe2621b, face: 'O', p: 6.56, a0: 10.12, a1: 11.42, z0: 0.93, z1: 0.98 });
+  wi({ kind: 'finish', mat: 'cor', cor: 0x082a1d, face: 'O', p: 6.56, a0: 10.12, a1: 11.42, z0: 0.02, z1: 0.93 });
+  wi({ kind: 'texto', texto: 'BENTO', cor: '#ffffff', face: 'O', p: 6.555, a0: 10.4, a1: 11.14, z0: 0.6, z1: 0.8 });
+  wi({ kind: 'logo', logo: 'agrovex', face: 'O', p: 6.61, a0: 11.5, a1: 12.8, z0: 1.45, z1: 2.35, plate: 'lightbox' });
+  wi({ kind: 'texto', texto: 'TECNOLOGIA SISTEMA VEX', cor: '#ffffff', face: 'O', p: 6.61, a0: 11.5, a1: 12.8, z0: 1.2, z1: 1.36 });
+  wi({ kind: 'quadro', img: 'capa-avesso', face: 'N', p: 12.98, a0: 5.1, a1: 6.05, z0: 1.15, z1: 2.25 });
   // AGROVEX — parede verde com a marca, o mascote e o painel da fazenda
   wi({ kind: 'finish', mat: 'cor', cor: 0x0c3b29, face: 'L', p: 0.005, a0: 4.23, a1: 7.37, z0: 0, z1: FORRO });
-  wi({ kind: 'logo', logo: 'agrovex', face: 'L', p: 0.02, a0: 4.45, a1: 6.15, z0: 1.4, z1: 2.5, plate: 'lightbox' });
-  wi({ kind: 'screen', content: 'fazenda', face: 'L', p: 0.02, a0: 5.0, a1: 5.95, z0: 0.78, z1: 1.32 });
-  wi({ kind: 'recorte', img: 'bento', face: 'L', p: 0.02, a0: 6.7, a1: 7.38, z0: 1.35, z1: 2.5 });
+  wi({ kind: 'logo', logo: 'agrovex', face: 'L', p: 0.02, a0: 4.32, a1: 5.38, z0: 1.62, z1: 2.36, plate: 'lightbox' });
+  wi({ kind: 'screen', content: 'fazenda', face: 'L', p: 0.02, a0: 4.4, a1: 5.3, z0: 1.02, z1: 1.52 });
+  wi({ kind: 'recorte', img: 'bento', face: 'L', p: 0.02, a0: 5.44, a1: 6.28, z0: 1.05, z1: 2.35 });
+  wi({ kind: 'finish', mat: 'cor', cor: 0xe2621b, face: 'L', p: 0.06, a0: 5.44, a1: 6.29, z0: 1.03, z1: 1.07 });
+  wi({ kind: 'finish', mat: 'cor', cor: 0x082a1d, face: 'L', p: 0.06, a0: 5.44, a1: 6.29, z0: 0, z1: 1.03 });
   // COMBINAÊ — painel petróleo com a marca e a tela do aplicativo
   wi({ kind: 'finish', mat: 'cor', cor: 0x004e5a, face: 'L', p: 12.822, a0: 1.35, a1: 3.5, z0: 0.02, z1: 2.6 });
   wi({ kind: 'logo', logo: 'combinae', face: 'L', p: 12.83, a0: 1.5, a1: 3.35, z0: 1.78, z1: 2.42, plate: 'lightbox' });
@@ -257,13 +261,13 @@
   });
   wi({ kind: 'texto', texto: 'CENTRO DE OPERAÇÕES', cor: '#7fe3ec', face: 'O', p: 12.335, a0: 2.0, a1: 5.6, z0: 2.5, z1: 2.92 });
   // Reunião
-  wi({ kind: 'finish', mat: 'felt', face: 'N', p: 12.98, a0: 5.7, a1: 10.5, z0: 0.0, z1: FORRO });
-  wi({ kind: 'finish', mat: 'oakPanel', face: 'O', p: 10.325, a0: 9.9, a1: 12.0, z0: 0, z1: 2.3 });
-  wi({ kind: 'screen', content: 'reuniao', face: 'O', p: 10.32, a0: 10.0, a1: 11.9, z0: 0.95, z1: 2.02 });
-  wi({ kind: 'text', content: 'camera', face: 'O', p: 10.32, a0: 10.7, a1: 11.2, z0: 2.08, z1: 2.16 });
+  wi({ kind: 'finish', mat: 'felt', face: 'N', p: 12.98, a0: 6.9, a1: 11.7, z0: 0.0, z1: FORRO });
+  wi({ kind: 'finish', mat: 'oakPanel', face: 'O', p: 11.525, a0: 9.9, a1: 12.0, z0: 0, z1: 2.3 });
+  wi({ kind: 'screen', content: 'reuniao', face: 'O', p: 11.52, a0: 10.0, a1: 11.9, z0: 0.95, z1: 2.02 });
+  wi({ kind: 'text', content: 'camera', face: 'O', p: 11.52, a0: 10.7, a1: 11.2, z0: 2.08, z1: 2.16 });
   // Galeria de obras: quadros suspensos por cabos diante do vidro da sala de reunião
   ['PLANEJAMENTO', 'EXECUÇÃO', 'CONTROLE', 'ENTREGA'].forEach((s, i) => {
-    const c = 6.15 + i * 0.85;
+    const c = 7.4 + i * 0.85;
     wi({ kind: 'frame', content: 'obra', stage: s, img: ['obra-planejamento', 'obra-execucao', 'obra-controle', 'obra-entrega'][i], face: 'N', p: 8.8, a0: c - 0.38, a1: c + 0.38, z0: 1.2, z1: 1.74, hang: true });
   });
   wi({ kind: 'frame', content: 'obra', stage: 'VEX VIEW · AÉREA', img: 'obra-aerea', face: 'S', p: 7.5, a0: 14.3, a1: 16.4, z0: 1.05, z1: 2.15, hang: true });
@@ -281,41 +285,42 @@
     wi({ kind: 'finish', mat: 'porcelainWall', face: 'N', p: 12.995, a0: x0 + 0.06, a1: x1 - 0.06, z0: 0, z1: 2.1 });
   });
   // Placas de porta (sinalização adesiva no vidro ou na parede)
-  [['01 CEO', 'L', 5.64, 2.7], ['02 AGROVEX', 'L', 5.64, 5.95], ['04 OPERAÇÕES', 'S', 7.44, 7.05], ['05 COMBINAÊ', 'O', 12.56, 1.2],
-   ['06 COPA', 'S', 7.44, 13.8], ['08 REUNIÃO', 'N', 8.86, 9.2], ['10 WC FEM.', 'N', 8.84, 12.95],
+  [['01 CEO', 'L', 5.64, 2.7], ['02 AGROVEX', 'L', 5.64, 5.95], ['04 OPERAÇÕES', 'S', 7.44, 9.6], ['05 COMBINAÊ', 'O', 12.56, 1.2],
+   ['06 COPA', 'S', 7.44, 13.8], ['08 REUNIÃO', 'N', 8.86, 10.42], ['10 WC FEM.', 'N', 8.84, 12.95],
    ['11 WC MASC.', 'N', 8.84, 14.65], ['12 JOGOS', 'N', 8.86, 16.4]].forEach(([s, face, p, c]) =>
     wi({ kind: 'sign', text: s, face, p, a0: c, a1: c + 0.34, z0: 1.5, z1: 1.62 }));
 
   // Iluminação: linhas suspensas/embutidas (x0,y0)-(x1,y1) na altura z
   const lights = [
     // recepção
-    { x0: 0.7, y0: 9.7, x1: 4.9, y1: 9.7, z: 2.8 }, { x0: 0.7, y0: 10.9, x1: 4.9, y1: 10.9, z: 2.8 }, { x0: 0.7, y0: 12.1, x1: 4.9, y1: 12.1, z: 2.8 },
+    { x0: 0.7, y0: 9.7, x1: 6.0, y1: 9.7, z: 2.8 }, { x0: 0.7, y0: 10.9, x1: 6.0, y1: 10.9, z: 2.8 }, { x0: 0.7, y0: 12.1, x1: 6.0, y1: 12.1, z: 2.8 },
     // operações
     { x0: 8.0, y0: 1.0, x1: 8.0, y1: 5.7, z: 2.6 }, { x0: 10.35, y0: 1.0, x1: 10.35, y1: 5.7, z: 2.6 }, { x0: 6.55, y0: 0.8, x1: 6.55, y1: 6.6, z: 2.8 },
     // galeria
-    { x0: 6.0, y0: 8.15, x1: W - 0.4, y1: 8.15, z: 2.9 },
+    { x0: 7.1, y0: 8.15, x1: W - 0.4, y1: 8.15, z: 2.9 },
     // copa e jogos
     { x0: 13.2, y0: 4.9, x1: 18.0, y1: 4.9, z: 2.7 }, { x0: 14.3, y0: 6.0, x1: 15.7, y1: 6.0, z: 2.15 },
     { x0: 16.4, y0: 10.3, x1: 17.6, y1: 10.3, z: 2.2 }, { x0: 15.6, y0: 12.0, x1: 18.2, y1: 12.0, z: 2.8 },
     // salas com forro (embutidas)
     { x0: 0.8, y0: 1.4, x1: 3.2, y1: 1.4, z: FORRO - 0.01 }, { x0: 0.8, y0: 2.9, x1: 3.2, y1: 2.9, z: FORRO - 0.01 }, { x0: 3.9, y0: 0.6, x1: 3.9, y1: 3.3, z: FORRO - 0.01 },
     { x0: 0.5, y0: 5.6, x1: 2.3, y1: 5.6, z: FORRO - 0.01 }, { x0: 3.3, y0: 5.6, x1: 5.2, y1: 5.6, z: FORRO - 0.01 },
-    { x0: 6.3, y0: 10.95, x1: 9.3, y1: 10.95, z: FORRO - 0.01 }, { x0: 6.0, y0: 9.5, x1: 10.1, y1: 9.5, z: FORRO - 0.01 }, { x0: 6.0, y0: 12.4, x1: 10.1, y1: 12.4, z: FORRO - 0.01 },
+    { x0: 7.5, y0: 10.95, x1: 10.5, y1: 10.95, z: FORRO - 0.01 }, { x0: 7.2, y0: 9.5, x1: 11.3, y1: 9.5, z: FORRO - 0.01 }, { x0: 7.2, y0: 12.4, x1: 11.3, y1: 12.4, z: FORRO - 0.01 },
     { x0: 13.0, y0: 1.0, x1: 18.2, y1: 1.0, z: FORRO - 0.01 }, { x0: 13.0, y0: 2.4, x1: 18.2, y1: 2.4, z: FORRO - 0.01 },
-    { x0: 11.2, y0: 9.4, x1: 11.2, y1: 12.6, z: FORRO - 0.01 }, { x0: 12.65, y0: 9.4, x1: 12.65, y1: 12.6, z: FORRO - 0.01 }, { x0: 14.35, y0: 9.4, x1: 14.35, y1: 12.6, z: FORRO - 0.01 },
+    { x0: 12.65, y0: 9.4, x1: 12.65, y1: 12.6, z: FORRO - 0.01 }, { x0: 14.35, y0: 9.4, x1: 14.35, y1: 12.6, z: FORRO - 0.01 },
   ];
 
   // Câmeras das perspectivas (pos/alvo em metros: x, y em planta, z altura)
   const views = [
     { id: 'aerea', title: 'Maquete — vista geral sudoeste', pos: [-6.2, 15.5, 20.5], at: [9.3, 6.2, -0.4], fov: 38, ceiling: false },
     { id: 'aerea-ne', title: 'Maquete — vista nordeste', pos: [25.5, -8.5, 16], at: [8.8, 6.8, -0.5], fov: 38, ceiling: false },
-    { id: 'galeria', title: 'Galeria — eixo de circulação', pos: [5.95, 8.15, 1.6], at: [W, 8.15, 1.45], fov: 60, ceiling: true },
-    { id: 'recepcao', title: 'Recepção — Grupo VEX', pos: [4.35, 12.75, 1.7], at: [1.9, 7.6, 1.55], fov: 66, ceiling: true },
-    { id: 'ecossistema', title: 'Recepção — as marcas do ecossistema', pos: [4.7, 10.6, 1.62], at: [0, 10.55, 1.62], fov: 58, ceiling: true },
+    { id: 'galeria', title: 'Galeria — eixo de circulação', pos: [7.1, 8.15, 1.6], at: [W, 8.15, 1.45], fov: 60, ceiling: true },
+    { id: 'recepcao', title: 'Recepção — Grupo VEX', pos: [5.0, 12.7, 1.75], at: [2.2, 7.6, 1.5], fov: 68, ceiling: true },
+    { id: 'ecossistema', title: 'Recepção — as marcas do ecossistema', pos: [5.6, 10.9, 1.75], at: [0, 10.2, 1.6], fov: 54, ceiling: true },
+    { id: 'marca-agro', title: 'Recepção — parede do AGROVEX', pos: [2.2, 10.6, 1.65], at: [6.6, 11.35, 1.4], fov: 52, ceiling: true },
     { id: 'ceo', title: 'Sala do CEO', pos: [5.4, 3.95, 1.6], at: [0.6, 1.5, 1.1], fov: 66, ceiling: true },
     { id: 'operacoes', title: 'Centro de Operações', pos: [6.0, 6.75, 1.95], at: [12.0, 2.75, 1.25], fov: 68, ceiling: true },
     { id: 'painel', title: 'Centro de Operações — telão', pos: [6.55, 3.75, 1.75], at: [12.35, 3.78, 1.5], fov: 58, ceiling: true },
-    { id: 'reuniao', title: 'Sala de reunião', pos: [5.8, 10.45, 1.7], at: [10.33, 11.0, 1.25], fov: 64, ceiling: true },
+    { id: 'reuniao', title: 'Sala de reunião', pos: [7.0, 10.45, 1.7], at: [11.53, 11.0, 1.25], fov: 64, ceiling: true },
     { id: 'agrovex', title: 'Sala do AGROVEX', pos: [5.4, 7.15, 1.75], at: [0.6, 5.1, 1.15], fov: 68, ceiling: true },
     { id: 'combinae', title: 'Sala da COMBINAÊ', pos: [18.35, 0.35, 1.75], at: [13.0, 2.75, 1.15], fov: 68, ceiling: true },
     { id: 'copa', title: 'Copa e convivência', pos: [12.85, 7.15, 1.6], at: [18.2, 4.3, 1.1], fov: 70, ceiling: true },

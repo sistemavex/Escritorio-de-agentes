@@ -9,9 +9,9 @@
 
   // Rótulos posicionados à mão para não colidir com o mobiliário.
   const LABEL = {
-    ceo: [2.25, 0.42], juridico: [1.75, 6.98], planejamento: [4.15, 6.25], agrovex: [1.25, 7.0], combinae: [15.0, 1.9], recepcao: [2.55, 11.25],
+    ceo: [2.25, 0.42], juridico: [1.75, 6.98], planejamento: [4.15, 6.25], agrovex: [1.25, 7.0], combinae: [15.0, 1.9], recepcao: [2.8, 11.25],
     operacoes: [9.1, 0.42], financeiro: [14.7, 1.6], copa: [16.75, 7.0], galeria: [12.2, 8.62],
-    reuniao: [8.0, 12.6], apoio: [11.2, 11.25], wcf: [12.6, 10.45], wcm: [14.4, 10.1], jogos: [16.95, 12.74],
+    reuniao: [9.2, 12.6], apoio: [11.2, 11.25], wcf: [12.6, 10.45], wcm: [14.4, 10.1], jogos: [16.95, 12.74],
   };
   const SMALL = { apoio: 1, wcf: 1, wcm: 1, galeria: 1 };
 
@@ -403,7 +403,7 @@
       s += '<g id="lyr-dims">';
       s += dimChain([0, 5.6, 12.6, W], -1.05, 'x', 1) + dimChain([0, W], -1.7, 'x', 1);
       s += dimChain([0, 4.2, 7.4, 13], -1.05, 'y', 1) + dimChain([0, 13], -1.7, 'y', 1);
-      s += dimChain([0, 5.6, 10.6, 11.8, 13.5, 15.2, W], 14.85, 'x', -1);
+      s += dimChain(m.rooms.some(r => r.id === 'apoio') ? [0, 5.6, 10.6, 11.8, 13.5, 15.2, W] : [0, 6.8, 11.8, 13.5, 15.2, W], 14.85, 'x', -1);
       s += dimChain([0, 3.6, 7.4, 8.9, 13], W + 1.15, 'y', -1);
       s += '</g>';
     }

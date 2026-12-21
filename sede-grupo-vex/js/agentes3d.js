@@ -46,7 +46,7 @@
     // lugares em pé para quando faltar cadeira
     const standRest = [[13.0, 4.95, 90], [17.2, 6.85, 300], [18.0, 12.72, 180], [16.0, 9.5, 180], [16.9, 4.75, 40], [13.15, 6.6, 60]];
     standRest.forEach(([x, y, r], i) => rest.push({ id: 'pe-' + (i + 1), room: roomOf(x, y), x, y, r, h: 0, pose: 'stand', label: 'Em pé · ' + ROOM_NAME[roomOf(x, y)], spare: true }));
-    const standMeet = [[9.55, 12.45, 270], [9.5, 9.5, 270], [6.3, 12.55, 60], [7.2, 12.6, 0]];
+    const standMeet = [[10.75, 12.45, 270], [10.7, 9.5, 270], [7.5, 12.55, 60], [8.4, 12.6, 0]];
     standMeet.forEach(([x, y, r], i) => meet.push({ id: 'reu-pe-' + (i + 1), room: 'reuniao', x, y, r, h: 0, pose: 'stand', label: 'Sala de reunião · em pé', spare: true }));
     const standWork = [[11.65, 2.2, 90], [11.65, 4.9, 90], [9.0, 0.45, 180], [6.55, 6.2, 90]];
     standWork.forEach(([x, y, r], i) => work.push({ id: 'ops-pe-' + (i + 1), room: 'operacoes', x, y, r, h: 0, pose: 'stand', label: 'Operações · em pé (sem mesa livre)', spare: true }));
