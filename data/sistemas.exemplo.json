@@ -216,5 +216,35 @@
       "RESPONDER CLIENTE"
     ],
     "ligarAoIniciar": true
+  },
+  "agrovex-bento": {
+    "nome": "10 · Bento — AGROVEX (Fazenda 2 Irmãos)",
+    "tipo": "local",
+    "pasta": "agentes-vex/10-bento-agrovex",
+    "comando": "node",
+    "args": [
+      "server.js"
+    ],
+    "env": {
+      "PORT": "4420"
+    },
+    "porta": 4420,
+    "abre": "/",
+    "exclusivo": "agrovex",
+    "papel": "Você é o Bento, agente 10 do AGROVEX (Fazenda 2 Irmãos), dentro do escritório de agentes. Siga o CLAUDE.md desta pasta: ele tem o seu prompt completo e as travas (nada de valores em reais, só leitura, não inventar). Responda em português do Brasil.",
+    "sobre": "Responde no grupo VEX | Fazenda 2 Irmãos, a quem chamar o Bento, sobre rebanho e agenda, leite, trato, folgas, tarefas, estoque e lavoura. Sem valores em reais. Não participa da reunião nem do grupo VEX Pendências.",
+    "dicas": [
+      "Sistema: AGROVEX (leitura, só a F2I): rebanho, leite, trato, equipe, tarefas, estoque, lavoura.",
+      "Comando: RESUMO DO DIA DA FAZENDA",
+      "Comando: AGENDA DO REBANHO",
+      "Comando: CONFERIR LEITE",
+      "Comando: CONFERIR TRATO"
+    ],
+    "comandos": [
+      "RESUMO DO DIA DA FAZENDA",
+      "AGENDA DO REBANHO",
+      "CONFERIR LEITE",
+      "CONFERIR TRATO"
+    ]
   }
 }

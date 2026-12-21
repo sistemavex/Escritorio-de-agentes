@@ -64,6 +64,11 @@ const ROSTER = (() => {
       desc: 'Prospecção e CRM: acha empresas com perfil para todas as empresas do grupo, cadastra no CRM do Sistema VEX, prepara a abordagem (você envia) e faz o follow-up para nenhuma oportunidade ficar parada.',
       why: 'Agente 07 do Grupo VEX: prompt completo, memória e comandos rápidos na pasta agentes-vex/.',
       look: { skin: '#e0a878', hair: '#6b4423', style: 'chanel', shirt: '#2f8f94', pants: '#26304a', glasses: null, beard: null } },
+    { key: 'agrovex-bento', name: 'Bento', role: 'AGROVEX — Fazenda 2 Irmãos', emoji: '🐂', cat: 'sugerido',
+      sistema: 'agrovex-bento', system: '10 · Bento — AGROVEX (Fazenda 2 Irmãos)',
+      desc: 'Responde no grupo VEX | Fazenda 2 Irmãos, a quem chamar o Bento, sobre rebanho, leite, trato, folgas, tarefas, estoque e lavoura. Sem valores em reais.',
+      why: 'Agente 10, exclusivo do AGROVEX: chave presa à conta da fazenda, fora da reunião e do grupo VEX Pendências.',
+      look: { skin: '#a2643b', hair: '#2a1d14', style: 'curto', shirt: '#2f6b3a', pants: '#3b3f52', glasses: null, beard: 'cavanhaque' } },
   ];
 
   /* ===========================================================

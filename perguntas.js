@@ -68,7 +68,9 @@ async function buscar() {
   ultimoAviso = '';
   const novas = (j.dados && j.dados.mensagens) || [];
   if (!novas.length) return;
-  const equipe = dep.equipe();
+  // (21/12/2026) agente exclusivo (ex.: Bento, do AGROVEX) não responde no grupo dos agentes
+  const reg = dep.lerRegistro();
+  const equipe = dep.equipe().filter(a => !(reg[a.sistema] && reg[a.sistema].exclusivo));
   for (const m of novas) {
     if (d.vistas.includes(m.message_id)) continue;
     d.vistas.push(m.message_id);

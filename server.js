@@ -135,6 +135,27 @@ const EQUIPE_BAK = path.join(ROOT, 'data', 'equipe.bak.json');
   }
 })();
 
+// (21/12/2026) Bento (agente 10, AGROVEX): entra no registro desta máquina uma vez, para aparecer no escritório
+// (Contratar › Bento) e dar para conversar com ele. Ele é EXCLUSIVO do AGROVEX: fora da reunião e do grupo VEX Pendências.
+(function migrarBento() {
+  const MIG = path.join(ROOT, 'data', 'migracoes.json');
+  let feitas = {};
+  try { feitas = JSON.parse(fs.readFileSync(MIG, 'utf8')); } catch (e) { /* primeira vez */ }
+  if (feitas['bento-agrovex']) return;
+  try {
+    const exemplo = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'sistemas.exemplo.json'), 'utf8'))['agrovex-bento'];
+    if (exemplo && fs.existsSync(REGISTRO)) {
+      const reg = JSON.parse(fs.readFileSync(REGISTRO, 'utf8'));
+      if (!reg['agrovex-bento']) { reg['agrovex-bento'] = exemplo; fs.writeFileSync(REGISTRO, JSON.stringify(reg, null, 2) + '\n'); }
+    }
+    feitas['bento-agrovex'] = new Date().toISOString();
+    fs.writeFileSync(MIG, JSON.stringify(feitas, null, 2) + '\n');
+    console.log('  Bento (AGROVEX) no registro. Ligue em data/config.json → "agrovex": { "bento": true }.');
+  } catch (e) {
+    console.error('  Não consegui registrar o Bento:', e.message);
+  }
+})();
+
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css':  'text/css; charset=utf-8',
@@ -651,6 +672,9 @@ const SAUDE = require('./saude').init({ INTEGRACOES, WHATS, config: lerConfig,
 /* perguntas do dono no grupo do WhatsApp, respondidas pelo agente — ver perguntas.js */
 const PERGUNTAS = require('./perguntas').init({ ROOT, lerRegistro, CLAUDE_BIN, INTEGRACOES, WHATS, equipe: equipeDoDisco, config: lerConfig });
 
+/* o Bento responde no grupo da fazenda (AGROVEX), separado do grupo dos agentes — ver bento.js */
+const BENTO = require('./bento').init({ ROOT, CLAUDE_BIN, INTEGRACOES, WHATS, config: lerConfig });
+
 const PAPEL =
   'Você é o agente responsável por este sistema dentro do escritório de agentes, ' +
   'o painel que o dono usa para acompanhar os agentes dele. Responda em português do ' +
@@ -878,6 +902,7 @@ const servidor = http.createServer(async (req, res) => {
   }
 
   if (rota === '/api/perguntas' && req.method === 'GET') return json(res, 200, PERGUNTAS.estado());
+  if (rota === '/api/bento' && req.method === 'GET') return json(res, 200, BENTO.estado());
   if (rota === '/api/saude' && req.method === 'GET') return json(res, 200, SAUDE.estado());
 
   /* rotinas: tarefas com dia e hora para cada agente */

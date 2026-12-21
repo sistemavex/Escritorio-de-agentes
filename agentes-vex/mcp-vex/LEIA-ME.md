@@ -16,6 +16,7 @@ Cada agente só enxerga as ferramentas e as obras liberadas na chave dele.
    VEX_TOKEN_05=vexag_...   (Luíza)
    VEX_TOKEN_06=vexag_...   (Lúcia)
    VEX_TOKEN_07=vexag_...   (Lola — permissões crm e crm_gravar)
+   VEX_TOKEN_10=vexag_...   (Bento — AGROVEX, só a Fazenda 2 Irmãos; gerada pelo SQL X06 do Sistema VEX)
    ```
    (Outro caminho: defina a variável de ambiente `VEX_SEGREDOS` com o caminho do arquivo.)
 3. Teste uma chave sem o Claude: na pasta `agentes-vex\mcp-vex`, rode
@@ -35,3 +36,12 @@ Cada agente só enxerga as ferramentas e as obras liberadas na chave dele.
 - Nunca coloque chave no repositório (ele é público), no CLAUDE.md, no agente.json ou no sistemas.json.
 - As chaves são só de leitura, menos a da Lola, que grava SÓ no CRM (`POST /api/agentes/crm`): nunca apaga, nunca marca ganho/perdido, nunca troca dado gravado e não duplica contato. Cada gravação fica em `agente_acessos` como `crm:gravar`.
 - Chave da Lola: `select vex_agente_criar_token('07-comercial-contratos', array['crm','crm_gravar'], null, '<id da construtora>')` (mostra a chave uma vez).
+
+## Bento (agente 10 — AGROVEX)
+- Chave própria, presa à conta AGROVEX da Fazenda 2 Irmãos (SQL `X06_agente_bento.sql` do Sistema VEX, mostra a chave uma vez):
+  ferramentas `rebanho`, `leite`, `trato`, `equipe`, `tarefas`, `estoque`, `lavoura` — tudo SEM valores em reais.
+  Não enxerga obras, custos, financeiro nem o grupo VEX Pendências.
+- Quem lê o grupo da fazenda e responde é o `bento.js` (raiz do escritório), não o `perguntas.js`:
+  lê `GET /api/agentes/grupo` com a chave do Bento (só o grupo ligado à propriedade) e responde por
+  `POST /api/agentes/responder` — o Sistema VEX recusa texto com "R$"/"reais" e só manda para o grupo da fazenda.
+- Liga com `"agrovex": { "bento": true }` em `data/config.json`. Fica fora da reunião semanal e do grupo dos agentes.

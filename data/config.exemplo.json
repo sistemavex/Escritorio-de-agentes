@@ -35,5 +35,9 @@
     "_leia": "Webhook do cenário do Make que repassa ao grupo pela Z-API. A chave tem de ser igual à do filtro do cenário. Preencha no data/config.json, nunca aqui.",
     "perguntas": true,
     "alertas": true
+  },
+  "agrovex": {
+    "_leia": "Bento (agente 10): responde no grupo VEX | Fazenda 2 Irmãos a quem chamar 'Bento'. Precisa da chave VEX_TOKEN_10 no arquivo de segredos (SQL X06 do Sistema VEX) e do grupo ligado à propriedade no sistema. As respostas saem pelo Sistema VEX, não pelo Make.",
+    "bento": false
   }
 }

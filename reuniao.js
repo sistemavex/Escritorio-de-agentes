@@ -95,6 +95,7 @@ function participantesDe(equipe) {
     if (a.boss) continue;
     const s = a.sistema && reg[a.sistema];
     const motivo = a.reuniao === false ? 'tirado da reunião na ficha dele'
+                 : s && s.exclusivo ? 'exclusivo do ' + String(s.exclusivo).toUpperCase() + ' (dados separados)'
                  : !s ? 'sem sistema no registro'
                  : !s.pasta ? 'sem pasta para investigar'
                  : !fs.existsSync(s.pasta) ? 'pasta não existe' : null;
