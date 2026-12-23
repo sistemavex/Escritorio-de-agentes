@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Servidor MCP do Sistema VEX para os agentes do Escritório — leitura, sem dependências.
- * Única gravação: CRM (ferramenta crm_gravar), e só para a chave com a permissão "crm_gravar" (Lola).
+ * Gravações: CRM (crm_gravar) e Expansão Comercial (expansao_gravar), só para a chave com a permissão (Lola).
  * O Claude Code inicia este arquivo (stdio) quando o agente tem "Sistema VEX" conectado no agente.json.
  *
  * Variáveis (o escritório passa sozinho, vindas do arquivo de segredos):
@@ -55,6 +55,24 @@ const FERRAMENTAS = [
     tipo: { type: 'string', enum: ['ligacao', 'reuniao', 'whatsapp', 'email', 'visita', 'nota'] }, descricao: { type: 'string' },
     data: data('Data do contato (padrão: agora)'), data_vencimento: data('Vencimento da tarefa'), motivo: { type: 'string' },
   } },
+  // (23/12/2026) Expansão Comercial — prospecção NACIONAL de indústrias para a parceira PLLENA Obras Industriais (Lola)
+  { name: 'expansao', recurso: 'expansao', description: 'Expansão Comercial (parceria com a PLLENA Obras Industriais, abrangência nacional): carteira de empresas-alvo (segmento, estados, score 0-10, potencial, projeto previsto, por que entra, melhor ponto de entrada, nº de contatos, oportunidade aberta e a lista "faltando" do que ainda não está preenchido: cnpj, site, contatos, fonte…), resumo da carteira, funil (prospeccao, contato_realizado, portfolio_enviado, reuniao_realizada, levantamento_demanda, proposta_enviada, negociacao, ganho, perdido, standby), oportunidades abertas com dias sem contato e próxima tarefa, tarefas vencidas/hoje/7 dias. Com empresa=<id ou nome>, a FICHA completa (todos os campos, contatos, oportunidades, registros e tarefas).', props: { busca: { type: 'string', description: 'Parte do nome, CNPJ, segmento ou cidade' }, segmento: { type: 'string' }, estado: { type: 'string', description: 'Sigla da UF (ex.: GO)' }, estagio: { type: 'string', description: 'Filtra as oportunidades abertas por estágio' }, faltando: { type: 'string', enum: ['cnpj', 'site', 'estado', 'segmento', 'score', 'por_que_entra', 'melhor_ponto_entrada', 'fonte_informacao', 'contatos'], description: 'Só empresas em que falta este campo' }, empresa: { type: 'string', description: 'Id ou parte do nome: devolve a ficha completa' } } },
+  { name: 'expansao_gravar', recurso: 'expansao_gravar', metodo: 'POST', caminho: 'expansao', escrita: true, description: 'GRAVA na Expansão Comercial (PLLENA), uma ação por chamada. Ações: nova_empresa {nome, fonte_informacao (OBRIGATÓRIO: links), cnpj, segmento, porte, cidade, estado (UF), estados [UFs], cidades, regiao, site, potencial, score 0-10, projeto_previsto, projeto_previsto_data, projeto_previsto_obs, por_que_entra, melhor_ponto_entrada, contatos_publicos, responsaveis_identificados (só cargo/nome PÚBLICO), fonte_ri, fonte_fornecedores, observacoes} — empresa repetida (CNPJ ou nome) NÃO duplica e devolve a existente; completar_empresa {empresa_id, mesmos campos} — só preenche o que está VAZIO; novo_contato {empresa_id, nome (pode ser o setor), cargo, departamento, email, telefone, linkedin} — só canais CORPORATIVOS públicos; nova_oportunidade {empresa_id, titulo, contato_id?, estagio prospeccao|contato_realizado, potencial_estimado?, pontos_favoraveis, pontos_atencao, acoes_recomendadas, proxima_visita_prevista?}; registrar_interacao {oportunidade_id, tipo visita|ligacao|reuniao|email|whatsapp|evento|nota, descricao, data?}; nova_tarefa {oportunidade_id, titulo, data_vencimento}; concluir_tarefa {tarefa_id}; mudar_estagio {oportunidade_id, estagio prospeccao..negociacao, motivo}. Proibido: apagar, marcar ganho/perdido/standby, trocar dado gravado, mexer em contratos/comissões/despesas. Ids vêm da ferramenta expansao.', props: {
+    acao: { type: 'string', enum: ['nova_empresa', 'completar_empresa', 'novo_contato', 'nova_oportunidade', 'registrar_interacao', 'nova_tarefa', 'concluir_tarefa', 'mudar_estagio'] },
+    empresa_id: { type: 'string' }, contato_id: { type: 'string' }, oportunidade_id: { type: 'string' }, tarefa_id: { type: 'string' },
+    nome: { type: 'string' }, cnpj: { type: 'string' }, segmento: { type: 'string' }, porte: { type: 'string' }, cidade: { type: 'string' },
+    estado: { type: 'string' }, estados: { type: 'array', items: { type: 'string' } }, cidades: { type: 'array', items: { type: 'string' } },
+    regiao: { type: 'string' }, site: { type: 'string' }, potencial: { type: 'string' }, score: { type: 'integer', minimum: 0, maximum: 10 },
+    projeto_previsto: { type: 'boolean' }, projeto_previsto_data: data('Data prevista do projeto'), projeto_previsto_obs: { type: 'string' },
+    por_que_entra: { type: 'string' }, melhor_ponto_entrada: { type: 'string' }, fonte_informacao: { type: 'string' }, contatos_publicos: { type: 'string' },
+    responsaveis_identificados: { type: 'string' }, fonte_ri: { type: 'string' }, fonte_fornecedores: { type: 'string' }, observacoes: { type: 'string' },
+    cargo: { type: 'string' }, departamento: { type: 'string' }, email: { type: 'string' }, telefone: { type: 'string' }, linkedin: { type: 'string' },
+    titulo: { type: 'string' }, estagio: { type: 'string', enum: ['prospeccao', 'contato_realizado', 'portfolio_enviado', 'reuniao_realizada', 'levantamento_demanda', 'proposta_enviada', 'negociacao'] },
+    potencial_estimado: { type: 'number' }, pontos_favoraveis: { type: 'string' }, pontos_atencao: { type: 'string' }, acoes_recomendadas: { type: 'string' },
+    proxima_visita_prevista: data('Próxima visita prevista'),
+    tipo: { type: 'string', enum: ['visita', 'ligacao', 'reuniao', 'email', 'whatsapp', 'evento', 'nota'] }, descricao: { type: 'string' },
+    data: data('Data do contato (padrão: agora)'), data_vencimento: data('Vencimento da tarefa'), motivo: { type: 'string' },
+  } },
 ];
 
 async function chamarApi(recurso, args, metodo) {
@@ -97,7 +115,7 @@ async function tratar(msg) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'vex', version: '1.0.0' },
-        instructions: 'Ferramentas do Sistema VEX (obras, RDOs, cronograma, pendências, suprimentos, custos, alertas, CRM) e, para o agente do AGROVEX, as da fazenda (rebanho, leite, trato, equipe, tarefas, estoque, lavoura). Todas só leem, menos crm_gravar (CRM, só para quem tem a permissão). Cite a data da consulta e não invente dados que não vieram daqui.',
+        instructions: 'Ferramentas do Sistema VEX (obras, RDOs, cronograma, pendências, suprimentos, custos, alertas, CRM) e, para o agente do AGROVEX, as da fazenda (rebanho, leite, trato, equipe, tarefas, estoque, lavoura). Todas só leem, menos crm_gravar e expansao_gravar (só para quem tem a permissão). Cite a data da consulta e não invente dados que não vieram daqui.',
       });
     case 'ping':
       return responde({});

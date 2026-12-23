@@ -135,6 +135,42 @@ const EQUIPE_BAK = path.join(ROOT, 'data', 'equipe.bak.json');
   }
 })();
 
+// (23/12/2026) Lola na Expansão Comercial (PLLENA): atualiza a ficha dela e acrescenta 3 rotinas. Roda uma vez por máquina.
+(function migrarLolaExpansao() {
+  const MIG = path.join(ROOT, 'data', 'migracoes.json');
+  let feitas = {};
+  try { feitas = JSON.parse(fs.readFileSync(MIG, 'utf8')); } catch (e) { /* primeira vez */ }
+  if (feitas['lola-expansao']) return;
+  const lerJ = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+  const gravarJ = (f, d) => fs.writeFileSync(f, JSON.stringify(d, null, 2) + '\n');
+  try {
+    const exemplo = lerJ(path.join(ROOT, 'data', 'sistemas.exemplo.json'))['vex-comercial-contratos'];
+    if (exemplo && fs.existsSync(REGISTRO)) {
+      const reg = lerJ(REGISTRO);
+      if (reg['vex-comercial-contratos']) { for (const c of ['sobre', 'dicas', 'comandos']) reg['vex-comercial-contratos'][c] = exemplo[c]; gravarJ(REGISTRO, reg); }
+    }
+    if (exemplo && fs.existsSync(EQUIPE)) {
+      const eq = lerJ(EQUIPE);
+      const lola = Array.isArray(eq.team) && eq.team.find(a => a.key === 'vex-comercial');
+      if (lola) { lola.brief = exemplo.sobre; gravarJ(EQUIPE, eq); }
+    }
+    const ROT = path.join(ROOT, 'data', 'rotinas.json');
+    if (fs.existsSync(ROT)) {
+      const d = lerJ(ROT);
+      const novas = (lerJ(path.join(ROOT, 'data', 'rotinas.exemplo.json')).rotinas || []).filter(r => r.id.startsWith('r3-lola-exp'));
+      d.rotinas = d.rotinas || [];
+      for (const r of novas) if (!d.rotinas.some(x => x.id === r.id)) d.rotinas.push(r);
+      gravarJ(ROT, d);
+    }
+    feitas['lola-expansao'] = new Date().toISOString();
+    gravarJ(MIG, feitas);
+    console.log('  Lola na Expansão Comercial (PLLENA): 3 rotinas novas.');
+  } catch (e) {
+    console.error('  Não consegui colocar a Lola na Expansão:', e.message);
+  }
+})();
+
+
 // (21/12/2026) Bento (agente 10, AGROVEX): entra no registro desta máquina uma vez, para aparecer no escritório
 // (Contratar › Bento) e dar para conversar com ele. Ele é EXCLUSIVO do AGROVEX: fora da reunião e do grupo VEX Pendências.
 (function migrarBento() {

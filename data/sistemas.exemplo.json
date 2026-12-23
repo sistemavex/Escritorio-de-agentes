@@ -193,9 +193,9 @@
       "agentes-vex"
     ],
     "papel": "Você é Lola, agente 07 (Comercial) do Grupo VEX, dentro do escritório de agentes. Siga o CLAUDE.md desta pasta: ele tem o seu prompt completo, a sua memória e as regras de operação. Responda em português do Brasil.",
-    "sobre": "Prospecção e CRM: acha empresas com perfil para todas as empresas do grupo, cadastra no CRM do Sistema VEX, prepara a abordagem (você envia) e faz o follow-up para nenhuma oportunidade ficar parada.",
+    "sobre": "Prospecção e CRM: acha empresas com perfil para as empresas do grupo e, na Expansão Comercial, indústrias em todo o Brasil para a parceira PLLENA. Cadastra no sistema, prepara a abordagem (você envia) e faz o follow-up para nenhuma oportunidade ficar parada.",
     "dicas": [
-      "Sistema: CRM do Sistema VEX (lê e grava contatos, oportunidades, registros e tarefas) + pesquisa na internet.",
+      "Sistema: CRM e Expansão Comercial do Sistema VEX (lê e grava empresas, contatos, oportunidades, registros e tarefas) + pesquisa na internet.",
       "Comando: FOLLOW-UP DO DIA",
       "Comando: PROSPECTAR",
       "Comando: PESQUISAR EMPRESA",
@@ -203,7 +203,11 @@
       "Comando: REVISAR FUNIL",
       "Comando: REGISTRAR CONTATO",
       "Comando: MONTAR PROPOSTA",
-      "Comando: RESPONDER CLIENTE"
+      "Comando: RESPONDER CLIENTE",
+      "Comando: EXPANSÃO — ENRIQUECER",
+      "Comando: EXPANSÃO — PROSPECTAR",
+      "Comando: EXPANSÃO — FOLLOW-UP",
+      "Comando: EXPANSÃO — REVISAR"
     ],
     "comandos": [
       "FOLLOW-UP DO DIA",
@@ -213,7 +217,11 @@
       "REVISAR FUNIL",
       "REGISTRAR CONTATO",
       "MONTAR PROPOSTA",
-      "RESPONDER CLIENTE"
+      "RESPONDER CLIENTE",
+      "EXPANSÃO — ENRIQUECER",
+      "EXPANSÃO — PROSPECTAR",
+      "EXPANSÃO — FOLLOW-UP",
+      "EXPANSÃO — REVISAR"
     ],
     "ligarAoIniciar": true
   },

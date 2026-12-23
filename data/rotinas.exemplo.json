@@ -118,6 +118,37 @@
       "hora": "14:00",
       "comando": "PROSPECTAR 5 (alterne a empresa do grupo)",
       "ativo": true
+    },
+    {
+      "id": "r3-lola-exp-enriquecer",
+      "sistema": "vex-comercial-contratos",
+      "dias": [
+        2,
+        4
+      ],
+      "hora": "15:00",
+      "comando": "EXPANSÃO — ENRIQUECER 5",
+      "ativo": true
+    },
+    {
+      "id": "r3-lola-exp-prospectar",
+      "sistema": "vex-comercial-contratos",
+      "dias": [
+        3
+      ],
+      "hora": "14:00",
+      "comando": "EXPANSÃO — PROSPECTAR 5",
+      "ativo": true
+    },
+    {
+      "id": "r3-lola-exp-revisar",
+      "sistema": "vex-comercial-contratos",
+      "dias": [
+        5
+      ],
+      "hora": "10:00",
+      "comando": "EXPANSÃO — REVISAR (inclui o follow-up)",
+      "ativo": true
     }
   ]
 }
