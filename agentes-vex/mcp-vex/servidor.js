@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /*
  * Servidor MCP do Sistema VEX para os agentes do Escritório — leitura, sem dependências.
- * Gravações: CRM (crm_gravar) e Expansão Comercial (expansao_gravar), só para a chave com a permissão (Lola).
+ * Gravações: CRM (crm_gravar) e Expansão Comercial (expansao_gravar), só para a chave com a permissão (Lola);
+ * AGROVEX (agro_gravar): lançamentos próprios da fazenda pedidos no grupo (Bento).
  * O Claude Code inicia este arquivo (stdio) quando o agente tem "Sistema VEX" conectado no agente.json.
  *
  * Variáveis (o escritório passa sozinho, vindas do arquivo de segredos):
@@ -73,6 +74,18 @@ const FERRAMENTAS = [
     tipo: { type: 'string', enum: ['visita', 'ligacao', 'reuniao', 'email', 'whatsapp', 'evento', 'nota'] }, descricao: { type: 'string' },
     data: data('Data do contato (padrão: agora)'), data_vencimento: data('Vencimento da tarefa'), motivo: { type: 'string' },
   } },
+  // (23/12/2026) Bento grava lançamentos PRÓPRIOS do AGROVEX a pedido de qualquer pessoa do grupo da fazenda
+  { name: 'agro_gravar', recurso: 'agro_gravar', metodo: 'POST', caminho: 'agro', escrita: true, description: 'GRAVA no AGROVEX, uma ação por chamada, a pedido de alguém do grupo da fazenda (pedido_por = nome de quem pediu, OBRIGATÓRIO; data padrão = hoje; nunca no futuro). Ações: ordenha {turno manha|tarde|noite, data, litros, descarte_litros, vacas_ordenhadas, observacao} — se já existe ordenha nesse dia/turno, CORRIGE só os campos enviados (só as lançadas no AGROVEX); se não existe, lança (precisa de litros); evento_animal {tipo vacina|bst|hematocrito|temperatura|avaliacao|tratamento|ia|dg|parto|secagem|entrada_pre_parto|desmama|ccs|mudanca_local|observacao, brincos [..] (ou brinco), data, dados {produto, motivo, semen sexado|convencional, touro, resultado Prenhe|FOD|CLOD|Limpa|Retoque, cria, valor, nota}} — entra no histórico; campo do animal que veio do SCR/Ideagri NÃO muda (a resposta diz quais ficaram); saída de animal e alerta do colar NÃO; nova_tarefa {titulo, data_programada, responsavel_nome, urgente, observacoes}; concluir_tarefa {titulo (parte do nome) ou tarefa_id, data, observacao}; estoque {tipo entrada|saida, item (nome) ou insumo_id, quantidade, data, destino, retirado_por, observacao}. Nunca apaga nada. Se a resposta disser "mais de um parecido", pergunte qual.', props: {
+    acao: { type: 'string', enum: ['ordenha', 'evento_animal', 'nova_tarefa', 'concluir_tarefa', 'estoque'] },
+    pedido_por: { type: 'string', description: 'Nome de quem pediu no grupo' }, data: data('Data do lançamento (padrão: hoje)'),
+    turno: { type: 'string', enum: ['manha', 'tarde', 'noite'] }, litros: { type: 'number' }, descarte_litros: { type: 'number' },
+    vacas_ordenhadas: { type: 'integer' }, observacao: { type: 'string' },
+    tipo: { type: 'string', description: 'evento_animal: tipo do evento; estoque: entrada ou saida' },
+    brincos: { type: 'array', items: { type: 'string' } }, brinco: { type: 'string' }, dados: { type: 'object' },
+    titulo: { type: 'string' }, data_programada: data('Data da tarefa'), responsavel_nome: { type: 'string' }, urgente: { type: 'boolean' },
+    observacoes: { type: 'string' }, tarefa_id: { type: 'string' },
+    item: { type: 'string' }, insumo_id: { type: 'string' }, quantidade: { type: 'number' }, destino: { type: 'string' }, retirado_por: { type: 'string' },
+  } },
 ];
 
 async function chamarApi(recurso, args, metodo) {
@@ -115,7 +128,7 @@ async function tratar(msg) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'vex', version: '1.0.0' },
-        instructions: 'Ferramentas do Sistema VEX (obras, RDOs, cronograma, pendências, suprimentos, custos, alertas, CRM) e, para o agente do AGROVEX, as da fazenda (rebanho, leite, trato, equipe, tarefas, estoque, lavoura). Todas só leem, menos crm_gravar e expansao_gravar (só para quem tem a permissão). Cite a data da consulta e não invente dados que não vieram daqui.',
+        instructions: 'Ferramentas do Sistema VEX (obras, RDOs, cronograma, pendências, suprimentos, custos, alertas, CRM) e, para o agente do AGROVEX, as da fazenda (rebanho, leite, trato, equipe, tarefas, estoque, lavoura). Todas só leem, menos crm_gravar, expansao_gravar e agro_gravar (só para quem tem a permissão). Cite a data da consulta e não invente dados que não vieram daqui.',
       });
     case 'ping':
       return responde({});
