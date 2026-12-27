@@ -61,14 +61,25 @@
     { id: 'viz-bento', name: 'Bento', role: 'Agente do AGROVEX', emoji: '🐂', vizinho: true, status: 'trabalhando', slot3d: 'agro-2', sala: 'agrovex', logo: 'agrovex', reuniao: false,
       brief: 'O Bento cuida do AGROVEX, o sistema da Fazenda 2 Irmãos desenvolvido pelo Sistema VEX. É independente dos agentes do Grupo VEX: tem conta e dados só da fazenda, responde no grupo da fazenda e fica fora da reunião e do grupo das obras.',
       look: { skin: '#b9774a', hair: '#1a120d', style: 'raspado', shirt: '#0f4a33', pants: '#2b3038', shoes: '#4a2c17', top: 'polo', beard: 'cheia', glasses: null, chapeu: '#7a4a24' } },
+    { id: 'viz-serena', name: 'Serena', role: 'Agente do Aura OS', emoji: '🌸', vizinho: true, status: 'trabalhando', slot3d: 'aura-1', sala: 'aura', logo: 'aura', reuniao: false,
+      brief: 'A Serena cuida do Aura OS, o sistema do studio Aura Beauté. É independente dos agentes do Grupo VEX, do AGROVEX e da COMBINAÊ: tem chaves só do Aura OS, responde nos grupos da Aura (ADM: tudo; Equipe: só agenda, sem valores) e fica fora da reunião e do grupo das obras.',
+      look: { skin: '#d9a07a', hair: '#3a2016', style: 'longo', shirt: '#5c1f2e', pants: '#2b2228', shoes: '#3a2420', top: 'social', beard: null, glasses: null } },
   ];
   // mesa de cada agente no centro de operações (ajuste feito uma vez; depois vale a escolha na ficha)
   const MESAS_2027 = { 'vex-coordenador-obras': 'ops-1', 'vex-suprimentos': 'ops-2', 'vex-financeiro': 'ops-3', 'vex-comercial': 'ops-4', 'vex-diretor-operacoes': 'ops-5' };
   // se o Bento for contratado (agente 10, data/sistemas.json), ele vira integrante da equipe e o vizinho sai de cena
   const BENTO = 'agrovex-bento';
   const ehBento = (a) => a.key === BENTO || a.sistema === BENTO;
-  const vizinhos = () => team.some(ehBento) ? [] : VIZINHOS;
+  // (27/12/2026) a Serena (agente 11, Aura OS) segue a mesma regra: contratada, ela entra na equipe e o vizinho sai de cena
+  const SERENA = 'aura-serena';
+  const ehSerena = (a) => a.key === SERENA || a.sistema === SERENA;
+  const vizinhos = () => VIZINHOS.filter(v => (v.id === 'viz-bento' ? !team.some(ehBento) : v.id === 'viz-serena' ? !team.some(ehSerena) : true));
   function sentarBento(a) {
+    if (ehSerena(a) && !a.salaAura) {
+      a.salaAura = true; a.slot3d = 'aura-1'; a.reuniao = false;
+      a.look = Object.assign({}, a.look, { shirt: VIZINHOS[1].look.shirt });
+      return;
+    }
     if (!ehBento(a) || a.salaAgrovex) return;
     a.salaAgrovex = true; a.slot3d = 'agro-2'; a.reuniao = false;
     a.look = Object.assign({}, a.look, { shirt: VIZINHOS[0].look.shirt, top: 'polo', chapeu: VIZINHOS[0].look.chapeu });

@@ -9,11 +9,11 @@
 
   // Rótulos posicionados à mão para não colidir com o mobiliário.
   const LABEL = {
-    ceo: [2.25, 0.42], juridico: [1.75, 6.98], planejamento: [4.15, 6.25], agrovex: [1.25, 7.0], combinae: [15.0, 1.9], recepcao: [2.8, 11.25],
+    ceo: [2.25, 0.42], juridico: [1.75, 6.98], planejamento: [4.15, 6.25], agrovex: [1.25, 7.0], combinae: [14.1, 1.4], aura: [17.1, 0.42], recepcao: [2.8, 11.25],
     operacoes: [9.1, 0.42], financeiro: [14.7, 1.6], copa: [16.75, 7.0], galeria: [12.2, 8.62],
     reuniao: [9.2, 12.6], apoio: [11.2, 11.25], wcf: [12.6, 10.45], wcm: [14.4, 10.1], jogos: [16.95, 12.74],
   };
-  const SMALL = { apoio: 1, wcf: 1, wcm: 1, galeria: 1 };
+  const SMALL = { apoio: 1, wcf: 1, wcm: 1, galeria: 1, combinae: 1, aura: 1 };
 
   function benchParts(b) {
     // bancada norte-sul: duas fileiras de mesas costas com costas, n mesas por lado

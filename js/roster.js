@@ -69,6 +69,11 @@ const ROSTER = (() => {
       desc: 'Responde no grupo VEX | Fazenda 2 Irmãos, a quem chamar o Bento, sobre rebanho, leite, trato, folgas, tarefas, estoque e lavoura. Sem valores em reais.',
       why: 'Agente 10, exclusivo do AGROVEX: chave presa à conta da fazenda, fora da reunião e do grupo VEX Pendências.',
       look: { skin: '#a2643b', hair: '#2a1d14', style: 'curto', shirt: '#2f6b3a', pants: '#3b3f52', glasses: null, beard: 'cavanhaque' } },
+    { key: 'aura-serena', name: 'Serena', role: 'AURA OS — Aura Beauté', emoji: '🌸', cat: 'sugerido',
+      sistema: 'aura-serena', system: '11 · Serena — AURA OS (Aura Beauté)',
+      desc: 'Responde nos grupos da Aura Beauté a quem chamar a Serena: no ADM, qualquer informação do Aura OS; no grupo da Equipe, só agenda, sem valores.',
+      why: 'Agente 11, exclusiva do Aura OS: chaves próprias do Aura OS, sala própria, fora da reunião e do grupo VEX Pendências.',
+      look: { skin: '#d9a07a', hair: '#3a2016', style: 'longo', shirt: '#5c1f2e', pants: '#2b2228', glasses: null, beard: null } },
   ];
 
   /* ===========================================================

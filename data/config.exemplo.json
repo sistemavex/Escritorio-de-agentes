@@ -39,5 +39,9 @@
   "agrovex": {
     "_leia": "Bento (agente 10): responde no grupo VEX | Fazenda 2 Irmãos a quem chamar 'Bento'. Precisa da chave VEX_TOKEN_10 no arquivo de segredos (SQL X06 do Sistema VEX) e do grupo ligado à propriedade no sistema. As respostas saem pelo Sistema VEX, não pelo Make.",
     "bento": false
+  },
+  "aura": {
+    "_leia": "Serena (agente 11): responde nos grupos 'Aura Beauté - ADM' (tudo do Aura OS) e 'Aura | Equipe' (só agenda, sem valores) a quem chamar 'Serena'. Precisa das chaves AURA_TOKEN_ADM e AURA_TOKEN_EQUIPE no arquivo de segredos (geradas no Aura OS › Configurações › Grupos do WhatsApp › Serena). As respostas saem pelo Aura OS. Não usa nada do Sistema VEX.",
+    "serena": false
   }
 }

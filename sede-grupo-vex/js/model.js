@@ -10,7 +10,7 @@
  * Área interna da unidade: 18,60 x 13,00 = 241,8 m² (eixo das vedações de fechamento).
  *
  * Planta 2027: recepção com todas as marcas, sala do CEO, centro de operações (todos os agentes do
- * Grupo VEX), sala do AGROVEX (3 lugares), sala da COMBINAÊ (3 lugares), reunião, copa e jogos.
+ * Grupo VEX), sala do AGROVEX (3 lugares), sala da COMBINAÊ (2 lugares), sala da Aura Beauté (Serena), reunião, copa e jogos.
  */
 (function (root) {
   const H = 3.10;      // piso acabado -> laje (pé-direito livre, laje aparente)
@@ -31,7 +31,8 @@
     { id: 'agrovex', n: '02', name: 'AGROVEX', sub: 'gestão rural', x0: 0, y0: 4.2, x1: 5.6, y1: 7.4, floor: 'oak', ceil: 'forro', occ: 3, cap: '3 postos + mesa' },
     { id: 'recepcao', n: '03', name: 'Recepção', x0: 0, y0: 7.4, x1: 6.8, y1: 13, floor: 'concrete', ceil: 'exposed', occ: 1, cap: '1 posto + 2 espera' },
     { id: 'operacoes', n: '04', name: 'Centro de Operações', short: 'Centro de Operações', x0: 5.6, y0: 0, x1: 12.6, y1: 7.4, floor: 'concrete', ceil: 'exposed', occ: 6, cap: '6 consoles + daily + TI' },
-    { id: 'combinae', n: '05', name: 'COMBINAÊ', sub: 'profissionais e oportunidades', x0: 12.6, y0: 0, x1: W, y1: 3.6, floor: 'concrete', ceil: 'forro', occ: 3, cap: '3 postos + mesa' },
+    { id: 'combinae', n: '05', name: 'COMBINAÊ', sub: 'profissionais e oportunidades', x0: 12.6, y0: 0, x1: 15.6, y1: 3.6, floor: 'concrete', ceil: 'forro', occ: 2, cap: '2 postos' },
+    { id: 'aura', n: '09', name: 'Aura Beauté', sub: 'studio · Aura OS', x0: 15.6, y0: 0, x1: W, y1: 3.6, floor: 'oak', ceil: 'forro', occ: 1, cap: '1 posto + 2 lugares' },
     { id: 'copa', n: '06', name: 'Copa', sub: 'convivência', x0: 12.6, y0: 3.6, x1: W, y1: 7.4, floor: 'porcelain', ceil: 'exposed', occ: 0, cap: '8 lugares' },
     { id: 'galeria', n: '07', name: 'Galeria', sub: 'circulação', x0: 6.8, y0: 7.4, x1: W, y1: 8.9, floor: 'concrete', ceil: 'exposed', occ: 0 },
     { id: 'reuniao', n: '08', name: 'Reunião', x0: 6.8, y0: 8.9, x1: 11.8, y1: 13, floor: 'carpet', ceil: 'forro', occ: 0, cap: '9 lugares' },
@@ -42,7 +43,7 @@
   rooms.forEach(r => { r.area = +((r.x1 - r.x0) * (r.y1 - r.y0)).toFixed(2); });
 
   // Zoneamento acústico usado na planta (camada "Ruído").
-  const noise = { ceo: 'quiet', agrovex: 'quiet', reuniao: 'quiet', combinae: 'medium', recepcao: 'medium', operacoes: 'medium', galeria: 'medium', wcf: 'buffer', wcm: 'buffer', copa: 'loud', jogos: 'loud' };
+  const noise = { ceo: 'quiet', agrovex: 'quiet', reuniao: 'quiet', combinae: 'medium', aura: 'quiet', recepcao: 'medium', operacoes: 'medium', galeria: 'medium', wcf: 'buffer', wcm: 'buffer', copa: 'loud', jogos: 'loud' };
 
   /*
    * Vedações. Todas ortogonais.
@@ -72,6 +73,8 @@
     { id: 'ops-comb', axis: 'v', c: 12.6, a: 0, b: 3.6, type: 'glass', frost: true, open: [{ a: 0.25, b: 1.15, kind: 'glassdoor', hinge: 'start', into: 1, label: 'acesso controlado' }] },
     { id: 'ops-copa', axis: 'v', c: 12.6, a: 3.6, b: 7.4, type: 'glass' },
     { id: 'comb-s', axis: 'h', c: 3.6, a: 12.6, b: W, type: 'glass', base: 1.1, frost: true },
+    // (27/12/2026) a sala da COMBINAÊ foi dividida: a metade leste virou a sala da Aura Beauté (Serena)
+    { id: 'comb-aura', axis: 'v', c: 15.6, a: 0, b: 3.6, type: 'glass', frost: true, open: [{ a: 0.3, b: 1.2, kind: 'glassdoor', hinge: 'start', into: 1 }] },
     { id: 'copa-s', axis: 'h', c: 7.4, a: 12.6, b: W, type: 'glass', open: [{ a: 12.8, b: 13.7, kind: 'glassdoor', hinge: 'start', into: -1 }] },
     // faixa sul
     { id: 'reu-n', axis: 'h', c: 8.9, a: 6.8, b: 11.8, type: 'glass', frost: true, open: [{ a: 10.8, b: 11.7, kind: 'glassdoor', hinge: 'end', into: 1 }] },
@@ -149,18 +152,22 @@
   add({ t: 'plant', x: 6.35, y: 0.42, s: 0.5, h: 1.5 });
   add({ t: 'plant', x: 11.3, y: 0.42, s: 0.5, h: 1.6 });
 
-  // 05 COMBINAÊ — 3 postos, painel da marca e mesa de conversa junto à fachada
+  // 05 COMBINAÊ — 2 postos e painel da marca (a metade leste virou a sala da Aura Beauté)
   add({ t: 'panel', x: 12.7, y: 1.35, w: 0.12, d: 2.15, h: 2.6, mat: 'petroleo' });
-  [14.0, 15.4, 16.8].forEach((x) => {
-    add({ t: 'desk', x, y: 2.86, w: 1.38, d: 0.68, r: 180, mon: 1 });
-    add({ t: 'chair', x: x + 0.69, y: 2.42, r: 180 });
+  [13.05, 14.3].forEach((x) => {
+    add({ t: 'desk', x, y: 2.86, w: 1.2, d: 0.68, r: 180, mon: 1 });
+    add({ t: 'chair', x: x + 0.6, y: 2.42, r: 180 });
   });
-  add({ t: 'rug', x: 15.6, y: 0.25, w: 2.75, d: 1.6, cor: 0x0f5a60 });
-  add({ t: 'armchair', x: 16.15, y: 1.05, r: 90 });
-  add({ t: 'armchair', x: 17.85, y: 1.05, r: 270 });
-  add({ t: 'roundtable', x: 17.0, y: 1.05, s: 0.6 });
   add({ t: 'plant', x: 13.6, y: 0.42, s: 0.5, h: 1.5 });
-  add({ t: 'plant', x: 18.25, y: 2.1, s: 0.42, h: 1.2 });
+
+  // 09 AURA BEAUTÉ — posto da Serena, painel bordô com a marca do Aura OS e cantinho de conversa
+  add({ t: 'desk', x: 16.3, y: 2.86, w: 1.38, d: 0.68, r: 180, mon: 1 });
+  add({ t: 'chair', x: 16.99, y: 2.42, r: 180 });
+  add({ t: 'rug', x: 16.7, y: 0.25, w: 1.75, d: 1.6, cor: 0x5c1f2e });
+  add({ t: 'armchair', x: 17.0, y: 1.05, r: 90 });
+  add({ t: 'armchair', x: 18.05, y: 1.05, r: 270 });
+  add({ t: 'roundtable', x: 17.52, y: 1.05, s: 0.5 });
+  add({ t: 'plant', x: 18.25, y: 2.3, s: 0.42, h: 1.2 });
 
   // 07 COPA E CONVIVÊNCIA
   add({ t: 'panel', x: 13.98, y: 3.62, w: 3.0, d: 0.06, h: 2.5, mat: 'oakPanel' });
@@ -248,6 +255,10 @@
   wi({ kind: 'finish', mat: 'cor', cor: 0x004e5a, face: 'L', p: 12.822, a0: 1.35, a1: 3.5, z0: 0.02, z1: 2.6 });
   wi({ kind: 'logo', logo: 'combinae', face: 'L', p: 12.83, a0: 1.5, a1: 3.35, z0: 1.78, z1: 2.42, plate: 'lightbox' });
   wi({ kind: 'screen', content: 'combinae', face: 'L', p: 12.83, a0: 1.72, a1: 3.13, z0: 0.82, z1: 1.62 });
+  // AURA BEAUTÉ — parede bordô com a marca do Aura OS e o nome da Serena (lado leste da divisória)
+  wi({ kind: 'finish', mat: 'cor', cor: 0x5c1f2e, face: 'L', p: 15.682, a0: 1.4, a1: 3.5, z0: 0.02, z1: 2.6 });
+  wi({ kind: 'logo', logo: 'aura', face: 'L', p: 15.69, a0: 1.55, a1: 3.35, z0: 1.7, z1: 2.4, plate: 'lightbox' });
+  wi({ kind: 'texto', texto: 'SERENA', cor: '#d8b46a', face: 'L', p: 15.69, a0: 2.0, a1: 2.9, z0: 1.3, z1: 1.5 });
   // CEO
   wi({ kind: 'finish', mat: 'oakPanel', face: 'L', p: 0.005, a0: 0, a1: 4.2, z0: 0, z1: FORRO });
   wi({ kind: 'logo', logo: 'grupo-vex', face: 'L', p: 0.04, a0: 1.75, a1: 2.45, z0: 1.3, z1: 2.0, plate: 'white' });
@@ -285,7 +296,7 @@
     wi({ kind: 'finish', mat: 'porcelainWall', face: 'N', p: 12.995, a0: x0 + 0.06, a1: x1 - 0.06, z0: 0, z1: 2.1 });
   });
   // Placas de porta (sinalização adesiva no vidro ou na parede)
-  [['01 CEO', 'L', 5.64, 2.7], ['02 AGROVEX', 'L', 5.64, 5.95], ['04 OPERAÇÕES', 'S', 7.44, 9.6], ['05 COMBINAÊ', 'O', 12.56, 1.2],
+  [['01 CEO', 'L', 5.64, 2.7], ['02 AGROVEX', 'L', 5.64, 5.95], ['04 OPERAÇÕES', 'S', 7.44, 9.6], ['05 COMBINAÊ', 'O', 12.56, 1.2], ['09 AURA BEAUTÉ', 'O', 15.56, 1.3],
    ['06 COPA', 'S', 7.44, 13.8], ['08 REUNIÃO', 'N', 8.86, 10.42], ['10 WC FEM.', 'N', 8.84, 12.95],
    ['11 WC MASC.', 'N', 8.84, 14.65], ['12 JOGOS', 'N', 8.86, 16.4]].forEach(([s, face, p, c]) =>
     wi({ kind: 'sign', text: s, face, p, a0: c, a1: c + 0.34, z0: 1.5, z1: 1.62 }));
@@ -322,7 +333,8 @@
     { id: 'painel', title: 'Centro de Operações — telão', pos: [6.55, 3.75, 1.75], at: [12.35, 3.78, 1.5], fov: 58, ceiling: true },
     { id: 'reuniao', title: 'Sala de reunião', pos: [7.0, 10.45, 1.7], at: [11.53, 11.0, 1.25], fov: 64, ceiling: true },
     { id: 'agrovex', title: 'Sala do AGROVEX', pos: [5.4, 7.15, 1.75], at: [0.6, 5.1, 1.15], fov: 68, ceiling: true },
-    { id: 'combinae', title: 'Sala da COMBINAÊ', pos: [18.35, 0.35, 1.75], at: [13.0, 2.75, 1.15], fov: 68, ceiling: true },
+    { id: 'combinae', title: 'Sala da COMBINAÊ', pos: [15.4, 0.35, 1.75], at: [12.9, 2.75, 1.15], fov: 68, ceiling: true },
+    { id: 'aura', title: 'Sala da Aura Beauté', pos: [18.35, 0.35, 1.75], at: [15.9, 2.7, 1.15], fov: 68, ceiling: true },
     { id: 'copa', title: 'Copa e convivência', pos: [12.85, 7.15, 1.6], at: [18.2, 4.3, 1.1], fov: 70, ceiling: true },
     { id: 'jogos', title: 'Sala de jogos e descompressão', pos: [18.2, 9.4, 1.65], at: [15.3, 12.7, 0.95], fov: 74, ceiling: true },
     { id: 'wc', title: 'WC feminino acessível', pos: [12.65, 9.05, 1.6], at: [12.85, 12.9, 1.0], fov: 74, ceiling: true },

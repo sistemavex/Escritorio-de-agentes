@@ -17,6 +17,8 @@ const path = require('path');
 
 const ARQ_SEGREDOS = process.env.VEX_SEGREDOS || path.join(os.homedir(), '.vex-agentes', 'segredos.env');
 const SERVIDOR_VEX = path.join(__dirname, 'agentes-vex', 'mcp-vex', 'servidor.js');
+// (27/12/2026) Serena (agente 11): ferramentas do AURA OS, com chave própria (nada do Sistema VEX)
+const SERVIDOR_AURA = path.join(__dirname, 'agentes-vex', 'mcp-aura', 'servidor.js');
 
 /** Lê o arquivo de segredos (CHAVE=valor por linha; # é comentário). Relê a cada chamada: dá para trocar sem reiniciar. */
 function segredos() {
@@ -52,6 +54,9 @@ function argsDoAgente(pasta) {
   // agente que grava no sistema (hoje só o CRM da Lola): a rotina roda fora do modo "plan",
   // mas só com as ferramentas liberadas abaixo (sem terminal e sem editar arquivos)
   const modoRotina = ag.grava_no_sistema === true ? 'default' : null;
+  // Serena: integração "Aura OS" (conversa com o dono no escritório usa a chave do grupo ADM)
+  const aura = (ag.integracoes || []).find(i => /aura os/i.test(i.nome || '') && i.conectado === true);
+  if (aura) return argsDaSerena('adm', extras);
   const vex = (ag.integracoes || []).find(i => /sistema vex/i.test(i.nome || '') && i.conectado === true);
   if (!vex) return { args: extras.length ? ['--allowedTools', extras.join(',')] : [], aviso: null, modoRotina: null };
 
@@ -80,4 +85,24 @@ function argsDoAgente(pasta) {
   };
 }
 
-module.exports = { argsDoAgente, ambiente, segredos, ARQ_SEGREDOS };
+/**
+ * Serena: ferramentas do Aura OS com a chave do GRUPO em que a pergunta chegou.
+ * ADM = AURA_TOKEN_ADM (tudo); Equipe = AURA_TOKEN_EQUIPE (só agenda, sem valores: quem trava é o Aura OS).
+ */
+function argsDaSerena(escopo, extras = []) {
+  const variavel = escopo === 'adm' ? 'AURA_TOKEN_ADM' : 'AURA_TOKEN_EQUIPE';
+  const env = ambiente();
+  if (!env[variavel]) return { args: [], modoRotina: null, aviso: `Falta ${variavel} em ${ARQ_SEGREDOS} (chave gerada no Aura OS › Configurações › Grupos do WhatsApp › Serena).` };
+  const config = {
+    mcpServers: {
+      aura: {
+        command: process.execPath,
+        args: [SERVIDOR_AURA],
+        env: { AURA_AGENTE_TOKEN: '${' + variavel + '}', AURA_API_URL: env.AURA_API_URL || 'https://aurabeaute.com.br' },
+      },
+    },
+  };
+  return { args: ['--mcp-config', JSON.stringify(config), '--strict-mcp-config', '--allowedTools', ['mcp__aura', ...extras].join(',')], aviso: null, modoRotina: null };
+}
+
+module.exports = { argsDoAgente, argsDaSerena, ambiente, segredos, ARQ_SEGREDOS };

@@ -34,7 +34,9 @@ O escritório de agentes (`agentes.html` e `escritorio.html`) usa a planta nova,
 - **Sala do CEO**;
 - **Centro de Operações**: 6 consoles e telão, com todos os agentes do Grupo VEX;
 - **AGROVEX**: 3 lugares. O Bento aparece como vizinho (`VIZINHOS` em `js/agentes-ui.js`): é independente, não entra na equipe, nas reuniões nem nas rotinas;
-- **COMBINAÊ**: 3 lugares; reunião, copa e jogos.
+- **COMBINAÊ**: 2 lugares (a sala foi dividida em 27/12/2026);
+- **Aura Beauté**: a sala da Serena (agente 11 do Aura OS), vizinha independente como o Bento: fora da equipe, das reuniões e das rotinas;
+- reunião, copa e jogos.
 
 O estudo de arquitetura de outubro (`index.html`, plantas em SVG e pasta `renders/`) continua como era, com `js/model-estudo.js` e `js/logos-estudo.js`.
 

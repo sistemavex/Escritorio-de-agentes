@@ -192,6 +192,26 @@ const EQUIPE_BAK = path.join(ROOT, 'data', 'equipe.bak.json');
   }
 })();
 
+// (27/12/2026) Serena (agente 11, AURA OS): entra no registro desta máquina uma vez. EXCLUSIVA do Aura OS.
+(function migrarSerena() {
+  const MIG = path.join(ROOT, 'data', 'migracoes.json');
+  let feitas = {};
+  try { feitas = JSON.parse(fs.readFileSync(MIG, 'utf8')); } catch (e) { /* primeira vez */ }
+  if (feitas['serena-aura']) return;
+  try {
+    const exemplo = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'sistemas.exemplo.json'), 'utf8'))['aura-serena'];
+    if (exemplo && fs.existsSync(REGISTRO)) {
+      const reg = JSON.parse(fs.readFileSync(REGISTRO, 'utf8'));
+      if (!reg['aura-serena']) { reg['aura-serena'] = exemplo; fs.writeFileSync(REGISTRO, JSON.stringify(reg, null, 2) + '\n'); }
+    }
+    feitas['serena-aura'] = new Date().toISOString();
+    fs.writeFileSync(MIG, JSON.stringify(feitas, null, 2) + '\n');
+    console.log('  Serena (Aura OS) no registro. Ligue em data/config.json → "aura": { "serena": true }.');
+  } catch (e) {
+    console.error('  Não consegui registrar a Serena:', e.message);
+  }
+})();
+
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css':  'text/css; charset=utf-8',
@@ -713,6 +733,8 @@ const PERGUNTAS = require('./perguntas').init({ ROOT, lerRegistro, CLAUDE_BIN, I
 
 /* o Bento responde no grupo da fazenda (AGROVEX), separado do grupo dos agentes — ver bento.js */
 const BENTO = require('./bento').init({ ROOT, CLAUDE_BIN, INTEGRACOES, WHATS, config: lerConfig });
+/* (27/12/2026) a Serena responde nos grupos da Aura Beauté (AURA OS), sem nenhuma ligação com o Sistema VEX — ver serena.js */
+const SERENA = require('./serena').init({ ROOT, CLAUDE_BIN, INTEGRACOES, WHATS, config: lerConfig });
 
 const PAPEL =
   'Você é o agente responsável por este sistema dentro do escritório de agentes, ' +
@@ -950,6 +972,7 @@ const servidor = http.createServer(async (req, res) => {
 
   if (rota === '/api/perguntas' && req.method === 'GET') return json(res, 200, PERGUNTAS.estado());
   if (rota === '/api/bento' && req.method === 'GET') return json(res, 200, BENTO.estado());
+  if (rota === '/api/serena' && req.method === 'GET') return json(res, 200, SERENA.estado());
   if (rota === '/api/saude' && req.method === 'GET') return json(res, 200, SAUDE.estado());
 
   /* rotinas: tarefas com dia e hora para cada agente */

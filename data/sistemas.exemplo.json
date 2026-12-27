@@ -254,5 +254,35 @@
       "CONFERIR LEITE",
       "CONFERIR TRATO"
     ]
+  },
+  "aura-serena": {
+    "nome": "11 · Serena — AURA OS (Aura Beauté)",
+    "tipo": "local",
+    "pasta": "agentes-vex/11-serena-aura",
+    "comando": "node",
+    "args": [
+      "server.js"
+    ],
+    "env": {
+      "PORT": "4421"
+    },
+    "porta": 4421,
+    "abre": "/",
+    "exclusivo": "aura",
+    "papel": "Você é a Serena, agente 11 do AURA OS (studio Aura Beauté), dentro do escritório de agentes. Siga o CLAUDE.md desta pasta: ele tem o seu prompt completo e as travas (só leitura, não inventar, nada de ficha de saúde). Responda em português do Brasil.",
+    "sobre": "Responde nos grupos da Aura Beauté a quem chamar a Serena: no ADM, qualquer informação do Aura OS; no grupo da Equipe, só agenda, sem valores. Não participa da reunião nem do grupo VEX Pendências.",
+    "dicas": [
+      "Sistema: AURA OS (leitura). ADM: tudo; Equipe: só agenda, sem valores.",
+      "Comando: AGENDA DE HOJE",
+      "Comando: AGENDA DA SEMANA",
+      "Comando: RESULTADO DO MÊS",
+      "Comando: LISTA DE ESPERA"
+    ],
+    "comandos": [
+      "AGENDA DE HOJE",
+      "AGENDA DA SEMANA",
+      "RESULTADO DO MÊS",
+      "LISTA DE ESPERA"
+    ]
   }
 }
