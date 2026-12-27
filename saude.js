@@ -1,7 +1,7 @@
 /* ===========================================================
    saude.js — avisa quando o escritório perde o Sistema VEX
 
-   De minuto em minuto o escritório testa se alcança o Sistema VEX
+   De 5 em 5 minutos o escritório testa se alcança o Sistema VEX
    (GET /api/automacao/whatsapp-recebido, que não pede chave). Se ficar
    10 minutos sem conseguir, avisa uma vez; quando voltar, avisa de novo
    com quanto tempo durou. Nesse intervalo rotinas, reunião e perguntas
@@ -13,7 +13,7 @@
    =========================================================== */
 'use strict';
 
-const INTERVALO = 60 * 1000;
+const INTERVALO = 5 * 60 * 1000;   // 5 min: poupa a cota de CPU da Vercel (era 1 min)
 const TOLERANCIA = 10 * 60 * 1000;
 
 let dep = null;     // { INTEGRACOES, WHATS, avisar, config, toleranciaMs? }

@@ -3,7 +3,7 @@
 
    "Benício, como estão os RDOs da obra 34.2?" no grupo do WhatsApp:
    1. o Sistema VEX guarda as mensagens de texto do grupo (webhook do Z-API);
-   2. o escritório lê de 20 em 20 segundos (GET /api/agentes/grupo, com a
+   2. o escritório lê de minuto em minuto (GET /api/agentes/grupo, com a
       chave do agente 01 — o escritório nunca fica exposto na internet);
    3. mensagem AUTORIZADA (telefone do dono, conferido no Sistema VEX) que
       começa com o nome de um agente vira pergunta para ele;
@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const INTERVALO = 20000;
+const INTERVALO = 60000;      // 60 s: a cada leitura o Sistema VEX gasta CPU da cota da Vercel (era 20 s)
 const LIMITE = 6 * 60 * 1000;
 const CONTEXTO = 25;          // mensagens anteriores do grupo que o agente vê
 

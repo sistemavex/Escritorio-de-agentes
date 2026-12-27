@@ -5,7 +5,7 @@
    1. o Sistema VEX guarda as mensagens de texto do grupo da fazenda
       (webhook do Z-API) e marca autorizado=true quando a mensagem chama
       o Bento pelo nome — QUALQUER pessoa do grupo pode perguntar;
-   2. o escritório lê de 20 em 20 segundos com a chave do Bento
+   2. o escritório lê de minuto em minuto com a chave do Bento
       (VEX_TOKEN_10, presa à conta AGROVEX da F2I: só vê o grupo e os dados
       da fazenda, nunca obras nem o grupo VEX Pendências);
    3. o Bento responde com as ferramentas do
@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const INTERVALO = 20000;
+const INTERVALO = 60000;       // 60 s: a cada leitura o Sistema VEX gasta CPU da cota da Vercel (era 20 s)
 const LIMITE = 5 * 60 * 1000;
 const CONTEXTO = 15;           // mensagens anteriores do grupo que o Bento vê
 const POR_PESSOA_HORA = 10;    // perguntas por pessoa por hora (o resto ganha um aviso)

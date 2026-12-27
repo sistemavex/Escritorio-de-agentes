@@ -180,7 +180,7 @@ WHATSAPP"), que repassa pela Z-API. O webhook e a chave ficam só no
 grupo "Otto, como estão os RDOs da obra 34.2?" e o Otto responde ali, em
 1 a 3 minutos, só lendo os dados e com as últimas mensagens do grupo como
 contexto. O Sistema VEX guarda as mensagens de texto do grupo (webhook do
-Z-API, SQL X03) e o escritório as lê de 20 em 20 segundos pela API dos agentes
+Z-API, SQL X03) e o escritório as lê de minuto em minuto pela API dos agentes
 (`/api/agentes/grupo`, chave do agente 01). Só os telefones em
 `AGENTES_WHATSAPP_DONOS` (variável na Vercel) podem perguntar.
 
