@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Servidor MCP do AURA OS para a Serena (agente 11) — só leitura, sem dependências.
+ * Servidor MCP do AURA OS para a Serena (agente 11) — lê tudo e grava agendar/confirmar/pagamento, sem dependências.
  * Completamente separado do Sistema VEX, do AGROVEX e da COMBINAÊ: outra chave, outro endereço.
  *
  * Variáveis (o escritório passa sozinho, vindas do arquivo de segredos):
@@ -32,9 +32,12 @@ const FERRAMENTAS = [
   { name: 'cliente', recurso: 'cliente', adm: true, description: 'SÓ ADM. Ficha da cliente pelo id (vem de clientes): dados, preferências, observações, últimos 15 atendimentos com valor e os planos (clube/pacote). Ficha de saúde nunca vem.', props: { id: { type: 'string' } } },
   { name: 'financeiro', recurso: 'financeiro', adm: true, description: 'SÓ ADM. Resultado do período (mesma conta da tela Financeiro › Visão geral): entradas por forma e categoria, saídas (equipe, aluguel, lançadas, por categoria), resultado, margem, custo e faturamento por profissional, resultado do laser (centros) e pendências. Padrão: hoje; até 400 dias.', props: { de: data('Primeiro dia'), ate: data('Último dia') } },
   { name: 'registros', recurso: 'registros', adm: true, description: 'SÓ ADM. Outros registros do Aura OS: lançamentos do financeiro, contas recorrentes, fechamentos e contratos das parceiras, recibos, comprovantes, formas de pagamento, planos das clientes, pedidos do clube, vales-presente, indicações, avaliações, metas, contatos de recaptação, conciliação bancária, turnos do laser. Chame SEM tipo para ver a lista; depois com tipo=. Use antes de dizer que não vê uma informação.', props: { tipo: { type: 'string' }, de: data('Início'), ate: data('Fim'), busca: { type: 'string', description: 'Texto para filtrar' }, limite: { type: 'string', description: 'Quantos mostrar (padrão 50, máximo 200)' } } },
+  { name: 'agendar', recurso: 'agendar', grava: true, description: 'GRAVA. Marca um horário no Aura OS (mesmas regras do painel: conflito, jornada; a cliente recebe a confirmação no WhatsApp). Cliente existente: nome (ou telefone). Cliente nova: nome completo E telefone (sem isso não cadastra). Serviço e profissional pelo nome. Se o nome servir para mais de uma, o Aura OS devolve a lista: pergunte qual.', props: { cliente: { type: 'string', description: 'Nome da cliente (existente)' }, nome: { type: 'string', description: 'Nome completo (só cliente nova)' }, telefone: { type: 'string', description: 'Telefone da cliente (obrigatório para cliente nova)' }, servico: { type: 'string' }, profissional: { type: 'string' }, data: data('Dia'), hora: { type: 'string', description: 'HH:MM' }, confirmado: { type: 'boolean', description: 'true se já está confirmado' }, encaixe: { type: 'boolean', description: 'true só se pediram encaixe fora do horário de trabalho' }, observacao: { type: 'string' }, pedido_por: { type: 'string', description: 'Nome de quem pediu no grupo' } }, obrig: ['servico', 'profissional', 'data', 'hora', 'pedido_por'] },
+  { name: 'confirmar', recurso: 'confirmar', grava: true, description: 'GRAVA. Confirma o atendimento da cliente no dia (situação agendado → confirmado). Se houver mais de um no dia, informe a hora.', props: { cliente: { type: 'string' }, data: data('Dia do atendimento'), hora: { type: 'string', description: 'HH:MM (se houver mais de um)' }, profissional, pedido_por: { type: 'string', description: 'Nome de quem pediu no grupo' } }, obrig: ['cliente', 'data', 'pedido_por'] },
+  { name: 'lancar_pagamento', recurso: 'pagamento', adm: true, grava: true, description: 'SÓ ADM. GRAVA. Dá baixa no pagamento do atendimento: conclui (se já começou) e grava valor cobrado e forma. Valor e forma TÊM de vir de quem pediu; nunca use o preço cadastrado nem invente. Formas: pix, crédito, débito, dinheiro, transferência, pacote, cortesia.', props: { cliente: { type: 'string' }, data: data('Dia do atendimento'), hora: { type: 'string', description: 'HH:MM (se houver mais de um)' }, profissional, valor: { type: 'string', description: 'Valor pago, como escrito (ex.: 150,00)' }, forma: { type: 'string' }, pedido_por: { type: 'string', description: 'Nome de quem pediu no grupo' } }, obrig: ['cliente', 'data', 'valor', 'forma', 'pedido_por'] },
 ];
 
-async function chamarApi(recurso, args) {
+async function chamarApi(recurso, args, grava) {
   if (!TOKEN) throw new Error('Sem chave da Serena (AURA_AGENTE_TOKEN). Confira o arquivo de segredos do escritório.');
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(args || {})) if (v !== undefined && v !== null && String(v).trim() !== '') q.set(k, String(v).trim());
@@ -42,7 +45,9 @@ async function chamarApi(recurso, args) {
   const ctrl = new AbortController();
   const corta = setTimeout(() => ctrl.abort(), 45000);
   try {
-    const r = await fetch(url, { headers: { Authorization: 'Bearer ' + TOKEN }, signal: ctrl.signal });
+    const r = grava
+      ? await fetch(`${API}/api/agente/${recurso}`, { method: 'POST', headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}), signal: ctrl.signal })
+      : await fetch(url, { headers: { Authorization: 'Bearer ' + TOKEN }, signal: ctrl.signal });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(`Aura OS respondeu ${r.status}: ${j.error || 'erro'}`);
     return j;
@@ -58,7 +63,7 @@ async function ferramentasPermitidas() {
   return FERRAMENTAS.filter(f => !f.adm || escopo === 'adm');
 }
 
-const esquema = (props) => ({ type: 'object', properties: props, additionalProperties: false });
+const esquema = (props, obrig) => ({ type: 'object', properties: props, ...(obrig ? { required: obrig } : {}), additionalProperties: false });
 
 async function tratar(msg) {
   const { id, method, params } = msg;
@@ -70,15 +75,15 @@ async function tratar(msg) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'aura', version: '1.0.0' },
-        instructions: 'Ferramentas do Aura OS (studio Aura Beauté): agenda, horários livres, equipe, serviços, lista de espera e, só no grupo ADM, clientes, financeiro e registros. Todas só leem. Não invente dados que não vieram daqui.',
+        instructions: 'Ferramentas do Aura OS (studio Aura Beauté): agenda, horários livres, equipe, serviços, lista de espera e, só no grupo ADM, clientes, financeiro e registros. Gravam: agendar, confirmar e (só ADM) lancar_pagamento. Não invente dados que não vieram daqui nem valores que ninguém disse.',
       });
     case 'ping':
       return responde({});
     case 'tools/list': {
       const lista = await ferramentasPermitidas();
       return responde({ tools: lista.map(f => ({
-        name: f.name, description: f.description, inputSchema: esquema(f.props),
-        annotations: { title: f.name, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        name: f.name, description: f.description, inputSchema: esquema(f.props, f.obrig),
+        annotations: { title: f.name, readOnlyHint: !f.grava, destructiveHint: false, idempotentHint: !f.grava, openWorldHint: false },
       })) });
     }
     case 'tools/call': {
@@ -86,7 +91,7 @@ async function tratar(msg) {
       const f = lista.find(x => x.name === (params && params.name));
       if (!f) return falha(-32602, 'Ferramenta desconhecida ou não liberada nesta chave: ' + (params && params.name));
       try {
-        const j = await chamarApi(f.recurso, (params && params.arguments) || {});
+        const j = await chamarApi(f.recurso, (params && params.arguments) || {}, !!f.grava);
         const texto = JSON.stringify({ consultado_em: new Date().toISOString(), dados: j });
         return responde({ content: [{ type: 'text', text: texto.length > 90000 ? texto.slice(0, 90000) + ' …(cortado: peça um período menor)' : texto }] });
       } catch (e) {
