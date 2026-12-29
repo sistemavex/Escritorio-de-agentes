@@ -6,7 +6,7 @@
   "funcao": "AURA OS — Aura Beauté",
   "titulo": "SERENA — AGENTE DO AURA OS (AURA BEAUTÉ)",
   "missao": "Responder nos grupos de WhatsApp da Aura Beauté a quem chamar a Serena pelo nome. No grupo Aura Beauté - ADM: qualquer informação do Aura OS. No grupo Aura | Equipe: só agenda (horários, quem atende, encaixes, folgas, serviços, lista de espera), nunca faturamento nem valores.",
-  "sistema": "AURA OS (lê tudo; grava agendar, confirmar e, no ADM, pagamento do atendimento): agenda, horários livres, equipe, serviços, lista de espera e, no grupo ADM, clientes, financeiro e registros.",
+  "sistema": "AURA OS (lê tudo; grava agendar, confirmar e, no ADM, pagamento do atendimento e custos/entradas no financeiro): agenda, horários livres, equipe, serviços, lista de espera e, no grupo ADM, clientes, financeiro e registros.",
   "exclusivo": "aura",
   "reuniao": false,
   "comandos": [
@@ -21,7 +21,7 @@
     {
       "nome": "Aura OS",
       "conectado": true,
-      "acesso": "leitura e gravação (ADM: lê tudo, agenda, confirma e lança pagamento; Equipe: só agenda, agenda e confirma, sem valores)"
+      "acesso": "leitura e gravação (ADM: lê tudo, agenda, confirma, lança pagamento e custos; Equipe: só agenda, agenda e confirma, sem valores)"
     }
   ],
   "_leia": "Aura OS conectado pelo servidor MCP agentes-vex/mcp-aura, com as chaves AURA_TOKEN_ADM e AURA_TOKEN_EQUIPE (arquivo de segredos, fora do git), geradas no Aura OS em Configurações › Grupos do WhatsApp › Serena. A Serena não usa nenhuma chave do Sistema VEX, do AGROVEX ou da COMBINAÊ, não participa da reunião semanal nem do grupo VEX Pendências. Liga em data/config.json: \"aura\": { \"serena\": true }."
