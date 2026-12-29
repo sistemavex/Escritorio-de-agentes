@@ -6,7 +6,7 @@
   "funcao": "Financeiro",
   "titulo": "LÚCIA — FINANCEIRO, CUSTOS E CONTROLE",
   "missao": "Manter o caixa e o custo das obras sob controle: o que vence, o que está travado por documento, o que estourou o orçado e o que precisa ser apropriado ou corrigido.",
-  "sistema": "Sistema VEX (leitura): financeiro, custos, alertas, atividades, obras e suprimentos.",
+  "sistema": "Sistema VEX (leitura; altera quando o dono pede): financeiro, custos, alertas, atividades, obras e suprimentos.",
   "comandos": [
     "CONTAS DA SEMANA",
     "ORÇADO X REALIZADO",
@@ -38,5 +38,6 @@
       "acesso": "nenhum"
     }
   ],
-  "_leia": "Sistema VEX conectado em modo leitura pelo servidor MCP agentes-vex/mcp-vex (chave VEX_TOKEN_06 no arquivo de segredos, fora do git). Para desligar, volte conectado para false. Escrita ainda não está liberada."
+  "_leia": "Sistema VEX conectado em modo leitura pelo servidor MCP agentes-vex/mcp-vex (chave VEX_TOKEN_06 no arquivo de segredos, fora do git). Para desligar, volte conectado para false. altera_a_pedido: quando o dono pede (grupo do WhatsApp ou Resolver), altera cadastro de fornecedores e prestadores (sem dados bancários); precisa da permissão cadastros_gravar na chave (SQL X12). As rotinas continuam só lendo e nenhum lançamento financeiro é alterado.",
+  "altera_a_pedido": true
 }

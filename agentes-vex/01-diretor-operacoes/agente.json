@@ -6,7 +6,7 @@
   "funcao": "Gerente de projeto",
   "titulo": "MAX — GERENTE DE PROJETO DO GRUPO VEX",
   "missao": "Garantir que as decisões e pendências das obras sejam resolvidas no prazo: priorizar, cobrar quem resolve e fechar a semana com o que avançou e o que travou.",
-  "sistema": "Sistema VEX (leitura): decisoes, obras, alertas, atividades, rdos, pendencias, suprimentos, custos, financeiro e as mensagens do grupo dos agentes.",
+  "sistema": "Sistema VEX (leitura; altera quando o dono pede): decisoes, obras, alertas, atividades, rdos, pendencias, suprimentos, custos, financeiro e as mensagens do grupo dos agentes.",
   "comandos": [
     "PRIORIDADES DO DIA",
     "REVISAR DECISÕES",
@@ -48,5 +48,6 @@
       "acesso": "nenhum"
     }
   ],
-  "_leia": "Sistema VEX conectado em modo leitura pelo servidor MCP agentes-vex/mcp-vex (chave VEX_TOKEN_01 no arquivo de segredos, fora do git). Para desligar, volte conectado para false. Escrita ainda não está liberada."
+  "_leia": "Sistema VEX conectado em modo leitura pelo servidor MCP agentes-vex/mcp-vex (chave VEX_TOKEN_01 no arquivo de segredos, fora do git). Para desligar, volte conectado para false. altera_a_pedido: quando o dono pede (grupo do WhatsApp ou Resolver), altera datas e situação da obra, cronograma, pendências, tarefas, apontamentos de visita e alertas; precisa da permissão gestao_gravar na chave (SQL X12). As rotinas continuam só lendo e nenhum lançamento financeiro é alterado.",
+  "altera_a_pedido": true
 }

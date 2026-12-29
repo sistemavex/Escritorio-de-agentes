@@ -765,7 +765,8 @@ function perguntar(id, texto, modo) {
                 '--append-system-prompt', s.papel || PAPEL];
   for (const d of s.compartilhar || []) args.push('--add-dir', d);
   // integrações ligadas no agente.json (ex.: Sistema VEX) → servidor MCP + ferramentas liberadas
-  const integ = INTEGRACOES.argsDoAgente(s.pasta);
+  // "Resolver" é o dono pedindo: o agente que grava pode também ALTERAR o que já está gravado
+  const integ = INTEGRACOES.argsDoAgente(s.pasta, { pedidoPor: modo === 'resolver' ? 'Thiago (escritório)' : null });
   if (integ.aviso) console.log('  ⚠ ' + id + ': ' + integ.aviso);
   args.push(...integ.args);
   if (c.sessionId) args.push('--resume', c.sessionId);

@@ -44,8 +44,10 @@ function lerAgente(pasta) {
 /**
  * Argumentos extras do Claude Code para este agente.
  * Devolve { args: [...], aviso: string|null }. Sem integração ligada, args vem vazio.
+ * pedidoPor = nome do dono, quando foi ELE quem pediu (grupo dos agentes ou modo Resolver): libera as ações
+ * "alterar_*" (trocar dado já gravado, ganho/perdido). Rotina e reunião não passam isso e continuam sem trocar nada.
  */
-function argsDoAgente(pasta) {
+function argsDoAgente(pasta, { pedidoPor = null } = {}) {
   const ag = lerAgente(pasta);
   if (!ag) return { args: [], aviso: null, modoRotina: null };
   // ferramentas do próprio Claude liberadas para o agente (ex.: Lola: WebSearch e WebFetch para pesquisar empresas)
@@ -53,7 +55,8 @@ function argsDoAgente(pasta) {
   const extras = (Array.isArray(ag.ferramentas_extras) ? ag.ferramentas_extras : []).filter(f => PERMITIDAS.includes(f));
   // agente que grava no sistema (hoje só o CRM da Lola): a rotina roda fora do modo "plan",
   // mas só com as ferramentas liberadas abaixo (sem terminal e sem editar arquivos)
-  const modoRotina = ag.grava_no_sistema === true ? 'default' : null;
+  // "altera_a_pedido" (Max, Benício, Luíza, Lúcia): só sai do modo leitura quando foi o DONO quem pediu; as rotinas seguem em 'plan'
+  const modoRotina = ag.grava_no_sistema === true || (ag.altera_a_pedido === true && pedidoPor) ? 'default' : null;
   // Serena: integração "Aura OS" (conversa com o dono no escritório usa a chave do grupo ADM)
   const aura = (ag.integracoes || []).find(i => /aura os/i.test(i.nome || '') && i.conectado === true);
   if (aura) return argsDaSerena('adm', extras);
@@ -74,6 +77,7 @@ function argsDoAgente(pasta) {
         env: {
           VEX_AGENTE_TOKEN: '${' + variavel + '}', // o Claude Code expande a partir do ambiente
           VEX_API_URL: env.VEX_API_URL || 'https://sistemavex.com.br',
+          ...(pedidoPor && modoRotina ? { VEX_PEDIDO_POR: String(pedidoPor).replace(/[^\p{L}\p{N} .-]/gu, '').slice(0, 80) || 'dono' } : {}),
         },
       },
     },

@@ -40,5 +40,5 @@ Só grave empresa NOVA com nota 6 ou mais. `score` = a nota.
 
 ## Nunca
 - Inventar empresa, CNPJ, investimento, data ou pessoa. Não achou = "não achei".
-- Trocar dado já gravado (avise o dono), apagar, marcar ganho/perdido/standby.
+- Apagar. Trocar dado já gravado ou marcar ganho/perdido/standby por conta própria (avise o dono; quando ele pede, você faz).
 - Mexer em contratos, comissões, despesas, ajuda de custo ou planejamento da parceria.

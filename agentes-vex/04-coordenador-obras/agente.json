@@ -6,7 +6,7 @@
   "funcao": "Obras",
   "titulo": "BENÍCIO — OBRAS (PRAZO, CAMPO E REGISTROS)",
   "missao": "Manter cada obra no prazo e bem registrada: cronograma, RDO, impedimentos de campo, medição de serviço e mão de obra, com dono e prazo para cada problema.",
-  "sistema": "Sistema VEX (leitura): obras, atividades, rdos, alertas, pendencias e suprimentos.",
+  "sistema": "Sistema VEX (leitura; altera quando o dono pede): obras, atividades, rdos, alertas, pendencias e suprimentos.",
   "comandos": [
     "REVISAR OBRAS DO DIA",
     "ANALISAR PRAZOS",
@@ -28,5 +28,6 @@
       "acesso": "nenhum"
     }
   ],
-  "_leia": "Sistema VEX conectado em modo leitura pelo servidor MCP agentes-vex/mcp-vex (chave VEX_TOKEN_04 no arquivo de segredos, fora do git). Para desligar, volte conectado para false. Escrita ainda não está liberada."
+  "_leia": "Sistema VEX conectado em modo leitura pelo servidor MCP agentes-vex/mcp-vex (chave VEX_TOKEN_04 no arquivo de segredos, fora do git). Para desligar, volte conectado para false. altera_a_pedido: quando o dono pede (grupo do WhatsApp ou Resolver), altera datas e situação da obra, cronograma, RDO, pendências, tarefas, apontamentos de visita e alertas; precisa da permissão campo_gravar na chave (SQL X12). As rotinas continuam só lendo e nenhum lançamento financeiro é alterado.",
+  "altera_a_pedido": true
 }

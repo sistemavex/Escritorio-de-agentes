@@ -6,7 +6,7 @@
   "funcao": "Suprimentos",
   "titulo": "LUÍZA — SUPRIMENTOS E COMPRAS",
   "missao": "Fazer o material certo chegar na obra antes da data de necessidade: solicitação → cotação → OC/OS → entrega → conferência → nota, sem pedido parado.",
-  "sistema": "Sistema VEX (leitura): obras, suprimentos e atividades.",
+  "sistema": "Sistema VEX (leitura; altera quando o dono pede): obras, suprimentos e atividades.",
   "comandos": [
     "RISCO DE FALTA",
     "PEDIDOS PARADOS",
@@ -43,5 +43,6 @@
       "acesso": "nenhum"
     }
   ],
-  "_leia": "Sistema VEX conectado em modo leitura pelo servidor MCP agentes-vex/mcp-vex (chave VEX_TOKEN_05 no arquivo de segredos, fora do git). Para desligar, volte conectado para false. Escrita ainda não está liberada."
+  "_leia": "Sistema VEX conectado em modo leitura pelo servidor MCP agentes-vex/mcp-vex (chave VEX_TOKEN_05 no arquivo de segredos, fora do git). Para desligar, volte conectado para false. altera_a_pedido: quando o dono pede (grupo do WhatsApp ou Resolver), altera solicitações, itens, recebimentos, prazo da OC e fornecedores; precisa da permissão suprimentos_gravar na chave (SQL X12). As rotinas continuam só lendo e nenhum lançamento financeiro é alterado.",
+  "altera_a_pedido": true
 }

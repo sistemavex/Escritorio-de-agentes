@@ -3,6 +3,7 @@
  * Servidor MCP do Sistema VEX para os agentes do Escritório — leitura, sem dependências.
  * Gravações: CRM (crm_gravar) e Expansão Comercial (expansao_gravar), só para a chave com a permissão (Lola);
  * AGROVEX (agro_gravar): lançamentos próprios da fazenda pedidos no grupo (Bento).
+ * ALTERAÇÕES A PEDIDO DO DONO (Max, Benício, Luíza, Lúcia): procurar_registro e alterar_registro, só com VEX_PEDIDO_POR.
  * O Claude Code inicia este arquivo (stdio) quando o agente tem "Sistema VEX" conectado no agente.json.
  *
  * Variáveis (o escritório passa sozinho, vindas do arquivo de segredos):
@@ -15,6 +16,8 @@
 
 const API = (process.env.VEX_API_URL || 'https://sistemavex.com.br').replace(/\/+$/, '');
 const TOKEN = process.env.VEX_AGENTE_TOKEN || '';
+// (28/12/2026) nome do dono quando foi ELE quem pediu (o escritório passa); sem isso, as ações alterar_* nem aparecem
+const PEDIDO_POR = (process.env.VEX_PEDIDO_POR || '').trim();
 const log = (...a) => process.stderr.write('[mcp-vex] ' + a.join(' ') + '\n'); // stdout é só do protocolo
 
 const obra = { type: 'string', description: 'Id da obra ou parte do nome (ex.: "34.2", "Aruanã"). Vazio = todas as obras liberadas.' };
@@ -88,6 +91,49 @@ const FERRAMENTAS = [
   } },
 ];
 
+/* (28/12/2026) Max, Benício, Luíza e Lúcia: alteram registros da ÁREA deles, só quando o dono pediu esta conversa.
+   Quem decide a área e os campos é o Sistema VEX, pela permissão da chave (lib/agentes-registros.ts). Nunca dado financeiro. */
+const PERMISSOES_ALTERAR = ['gestao_gravar', 'campo_gravar', 'suprimentos_gravar', 'cadastros_gravar'];
+if (PEDIDO_POR) FERRAMENTAS.push(
+  { name: 'procurar_registro', recurso: PERMISSOES_ALTERAR, caminho: 'alteracoes', description: 'Procura os registros que você PODE alterar, com o id e os valores de hoje. Sem tipo: a lista dos seus tipos, os campos de cada um e se dá para criar. Com tipo: até 60 registros, filtrados por obra e busca. Use SEMPRE antes de alterar_registro, para pegar o id certo e ver o valor atual.', props: { tipo: { type: 'string', description: 'Tipo do registro (a lista vem quando chama sem tipo)' }, obra, busca: { type: 'string', description: 'Palavras que aparecem no registro (ex.: "reboco", "cimento", nome do fornecedor)' } } },
+  { name: 'alterar_registro', recurso: PERMISSOES_ALTERAR, metodo: 'POST', caminho: 'alteracoes', escrita: true, description: 'O DONO PEDIU ESTA CONVERSA: altera ou cria UM registro da sua área por chamada. acao "alterar" {tipo, id, campos: {só os que mudam}}; acao "criar" {tipo, obra, campos}. Para criar: atividade precisa de descricao e data_inicio; pendencia, de descricao; tarefa, de titulo; solicitacao, de nome e itens [{nome, quantidade, unidade, data_necessidade?, urgencia?, local_aplicacao?, observacoes?}] (o número sai sozinho); item, de solicitacao_id, nome e quantidade; recebimento (material que chegou), de material_id (id do item), data e quantidade; fornecedor, de nome; prestador, de nome e documento. Datas em AAAA-MM-DD; sim/não em true/false; números sem unidade; null limpa o campo. A resposta traz o antes e o depois ("feito": true) e avisos que você deve repassar. Não apaga nada, não altera NENHUM dado financeiro (valor, custo, orçamento, pagamento, PIX, salário) e não aprova RDO, cotação, ordem de compra nem medição.', props: {
+    acao: { type: 'string', enum: ['alterar', 'criar'] }, tipo: { type: 'string' }, id: { type: 'string', description: 'Id vindo de procurar_registro (só em alterar)' },
+    obra: { type: 'string', description: 'Obra do registro novo (só em criar)' }, campos: { type: 'object', description: 'campo: valor novo' } } },
+);
+
+/* Alterações a pedido do dono (Lola): trocam dado já gravado e marcam qualquer estágio. O Sistema VEX guarda o antes e o depois. */
+const TROCA = 'O DONO PEDIU ESTA CONVERSA: além das ações acima, você pode ALTERAR o que já está gravado (envie só os campos que mudam; o antes e o depois ficam no histórico). ';
+const ALTERAR = {
+  crm_gravar: {
+    acoes: ['alterar_contato', 'alterar_oportunidade', 'alterar_tarefa', 'alterar_estagio'],
+    estagios: ['ganho', 'perdido'],
+    texto: TROCA + 'alterar_oportunidade {oportunidade_id, titulo?, valor_estimado?, data_prevista_fechamento?, origem?, empresa?}; alterar_contato {contato_id, nome?, empresa_cliente?, documento?, cargo?, email?, telefone?, observacoes?}; alterar_tarefa {tarefa_id, titulo?, data_vencimento?, concluida?}; alterar_estagio {oportunidade_id, estagio (qualquer um, até ganho, perdido e reabrir), motivo}. Ganho e perdido só quando ele disser isso claramente. Apagar continua proibido.',
+    props: { concluida: { type: 'boolean' } },
+  },
+  expansao_gravar: {
+    acoes: ['alterar_empresa', 'alterar_contato', 'alterar_oportunidade', 'alterar_tarefa', 'alterar_estagio'],
+    estagios: ['ganho', 'perdido', 'standby'],
+    texto: TROCA + 'alterar_empresa {empresa_id, qualquer campo da empresa}; alterar_contato {contato_id, nome?, cargo?, departamento?, email?, telefone?, linkedin?}; alterar_oportunidade {oportunidade_id, titulo?, potencial_estimado?, proxima_visita_prevista?, pontos_favoraveis?, pontos_atencao?, acoes_recomendadas?}; alterar_tarefa {tarefa_id, titulo?, data_vencimento?, concluida?}; alterar_estagio {oportunidade_id, estagio (qualquer um, até ganho, perdido e standby), motivo, data_reativar_standby?}. Ganho, perdido e standby só quando ele disser isso claramente. Apagar continua proibido.',
+    props: { concluida: { type: 'boolean' }, data_reativar_standby: data('Quando retomar a oportunidade em standby') },
+  },
+};
+if (PEDIDO_POR) for (const f of FERRAMENTAS) {
+  const a = ALTERAR[f.name];
+  if (!a) continue;
+  f.description = f.description.replace(/Proibido: [^.]*\. /, '') + ' ' + a.texto;
+  f.props = { ...f.props, ...a.props,
+    acao: { ...f.props.acao, enum: [...f.props.acao.enum, ...a.acoes] },
+    estagio: { ...f.props.estagio, enum: [...f.props.estagio.enum, ...a.estagios] } };
+}
+/** O nome de quem pediu vem do escritório, nunca do agente. */
+function comPedido(f, args) {
+  if (f.name === 'alterar_registro') return { ...args, pedido_por: PEDIDO_POR };
+  if (!ALTERAR[f.name]) return args;
+  if (String(args.acao || '').startsWith('alterar_') && !PEDIDO_POR) throw new Error('Trocar dado já gravado só quando o dono pede (grupo dos agentes ou modo Resolver). Diga a ele o que mudaria.');
+  const { pedido_por, ...resto } = args;
+  return PEDIDO_POR ? { ...resto, pedido_por: PEDIDO_POR } : resto;
+}
+
 async function chamarApi(recurso, args, metodo) {
   if (!TOKEN) throw new Error('Sem chave do Sistema VEX (VEX_AGENTE_TOKEN). Confira o arquivo de segredos do escritório.');
   const q = new URLSearchParams();
@@ -112,7 +158,7 @@ async function ferramentasPermitidas() {
     try { liberados = (await chamarApi('eu', {})).dados.recursos || []; }
     catch (e) { log('não consegui ler os recursos da chave:', e.message); liberados = []; }
   }
-  return FERRAMENTAS.filter(f => f.recurso === 'eu' || liberados.includes(f.recurso));
+  return FERRAMENTAS.filter(f => f.recurso === 'eu' || [].concat(f.recurso).some(r => liberados.includes(r)));
 }
 
 const esquema = (props) => ({ type: 'object', properties: props, additionalProperties: false });
@@ -128,7 +174,7 @@ async function tratar(msg) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'vex', version: '1.0.0' },
-        instructions: 'Ferramentas do Sistema VEX (obras, RDOs, cronograma, pendências, suprimentos, custos, alertas, CRM) e, para o agente do AGROVEX, as da fazenda (rebanho, leite, trato, equipe, tarefas, estoque, lavoura). Todas só leem, menos crm_gravar, expansao_gravar e agro_gravar (só para quem tem a permissão). Cite a data da consulta e não invente dados que não vieram daqui.',
+        instructions: 'Ferramentas do Sistema VEX (obras, RDOs, cronograma, pendências, suprimentos, custos, alertas, CRM) e, para o agente do AGROVEX, as da fazenda (rebanho, leite, trato, equipe, tarefas, estoque, lavoura). Todas só leem, menos crm_gravar, expansao_gravar, agro_gravar e alterar_registro (só para quem tem a permissão; alterar_registro só quando o dono pede). Cite a data da consulta e não invente dados que não vieram daqui.',
       });
     case 'ping':
       return responde({});
@@ -143,7 +189,7 @@ async function tratar(msg) {
       const f = FERRAMENTAS.find(x => x.name === (params && params.name));
       if (!f) return falha(-32602, 'Ferramenta desconhecida: ' + (params && params.name));
       try {
-        const j = await chamarApi(f.caminho || f.recurso, (params && params.arguments) || {}, f.metodo);
+        const j = await chamarApi(f.caminho || f.recurso, comPedido(f, (params && params.arguments) || {}), f.metodo);
         const texto = JSON.stringify({ consultado_em: j.consultado_em || j.gravado_em, dados: j.dados });
         return responde({ content: [{ type: 'text', text: texto.length > 90000 ? texto.slice(0, 90000) + ' …(cortado: filtre por obra ou período)' : texto }] });
       } catch (e) {
