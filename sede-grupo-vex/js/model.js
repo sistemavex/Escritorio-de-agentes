@@ -235,31 +235,32 @@
   wi({ kind: 'finish', mat: 'ripado', face: 'S', p: 7.59, a0: 1.4, a1: 4.6, z0: 0, z1: 3.0 });
   wi({ kind: 'logo', logo: 'grupo-vex', face: 'S', p: 7.6, a0: 2.2, a1: 3.8, z0: 1.25, z1: 2.85, plate: 'lightbox' });
   wi({ kind: 'screen', content: 'totem', face: 'S', p: 7.6, a0: 4.83, a1: 5.45, z0: 0.62, z1: 1.86 });
-  // Recepção — parede do ecossistema: as 6 empresas em caixas de luz (o AGROVEX tem parede própria em frente)
+  // Recepção — parede do ecossistema: as 8 marcas em caixas de luz iguais, 4 por linha (o AGROVEX tem parede própria em frente)
   wi({ kind: 'finish', mat: 'cor', cor: 0x20292d, face: 'L', p: 0.005, a0: 7.48, a1: 12.95, z0: 0, z1: H });
-  const eco = ['sistema-vex', 'eap-goiania', 'vexor-engenharia', 'vex-view', 'combinae', 'avesso'];
+  const eco = ['sistema-vex', 'eap-goiania', 'vexor-engenharia', 'vex-view', 'combinae', 'avesso', 'aura', 'degrau'];
+  // Aura OS e Degrau ficam só nesta parede; as telas do CEO e da reunião usam as 6 primeiras
   // na parede oeste, o que está à esquerda de quem olha tem y maior
   eco.forEach((k, i) => {
-    const col = i % 3, lin = Math.floor(i / 3), c = 11.93 - col * 1.71, z1 = 2.4 - lin * 0.91;
-    wi({ kind: 'logo', logo: k, face: 'L', p: 0.03, a0: c - 0.8, a1: c + 0.8, z0: z1 - 0.83, z1, plate: 'lightbox' });
+    const col = i % 4, lin = Math.floor(i / 4), c = 12.18 - col * 1.31, z1 = 2.4 - lin * 0.91;
+    wi({ kind: 'logo', logo: k, face: 'L', p: 0.03, a0: c - 0.6, a1: c + 0.6, z0: z1 - 0.83, z1, plate: 'lightbox' });
   });
   wi({ kind: 'texto', texto: 'UM ECOSSISTEMA, UM PADRÃO', cor: '#ffffff', face: 'L', p: 0.03, a0: 7.9, a1: 12.55, z0: 2.47, z1: 3.0 });
   // Recepção — parede do AGROVEX: mascote inteiro sobre a base, marca ao lado
   wi({ kind: 'finish', mat: 'cor', cor: 0x0c3b29, face: 'O', p: 6.615, a0: 10.12, a1: 12.9, z0: 0.02, z1: 2.85 });
-  wi({ kind: 'recorte', img: 'bento', face: 'O', p: 6.61, a0: 10.22, a1: 11.32, z0: 0.95, z1: 2.5 });
-  wi({ kind: 'finish', mat: 'cor', cor: 0xe2621b, face: 'O', p: 6.56, a0: 10.12, a1: 11.42, z0: 0.93, z1: 0.98 });
-  wi({ kind: 'finish', mat: 'cor', cor: 0x082a1d, face: 'O', p: 6.56, a0: 10.12, a1: 11.42, z0: 0.02, z1: 0.93 });
-  wi({ kind: 'texto', texto: 'BENTO', cor: '#ffffff', face: 'O', p: 6.555, a0: 10.4, a1: 11.14, z0: 0.6, z1: 0.8 });
-  wi({ kind: 'logo', logo: 'agrovex', face: 'O', p: 6.61, a0: 11.5, a1: 12.8, z0: 1.45, z1: 2.35, plate: 'lightbox' });
-  wi({ kind: 'texto', texto: 'TECNOLOGIA SISTEMA VEX', cor: '#ffffff', face: 'O', p: 6.61, a0: 11.5, a1: 12.8, z0: 1.2, z1: 1.36 });
+  wi({ kind: 'recorte', img: 'bento', face: 'O', p: 6.61, a0: 10.16, a1: 11.76, z0: 0.97, z1: 2.5 });
+  wi({ kind: 'finish', mat: 'cor', cor: 0xe2621b, face: 'O', p: 6.56, a0: 10.12, a1: 11.8, z0: 0.93, z1: 0.98 });
+  wi({ kind: 'finish', mat: 'cor', cor: 0x082a1d, face: 'O', p: 6.56, a0: 10.12, a1: 11.8, z0: 0.02, z1: 0.93 });
+  wi({ kind: 'texto', texto: 'BENTO', cor: '#ffffff', face: 'O', p: 6.555, a0: 10.59, a1: 11.33, z0: 0.6, z1: 0.8 });
+  wi({ kind: 'logo', logo: 'agrovex', face: 'O', p: 6.61, a0: 11.9, a1: 12.84, z0: 1.5, z1: 2.16, plate: 'lightbox' });
+  wi({ kind: 'texto', texto: 'TECNOLOGIA SISTEMA VEX', cor: '#ffffff', face: 'O', p: 6.61, a0: 11.86, a1: 12.88, z0: 1.28, z1: 1.41 });
   wi({ kind: 'quadro', img: 'capa-avesso', face: 'N', p: 12.98, a0: 5.1, a1: 6.05, z0: 1.15, z1: 2.25 });
   // AGROVEX — parede verde com a marca, o mascote e o painel da fazenda
   wi({ kind: 'finish', mat: 'cor', cor: 0x0c3b29, face: 'L', p: 0.005, a0: 4.23, a1: 7.37, z0: 0, z1: FORRO });
-  wi({ kind: 'logo', logo: 'agrovex', face: 'L', p: 0.02, a0: 4.32, a1: 5.38, z0: 1.62, z1: 2.36, plate: 'lightbox' });
-  wi({ kind: 'screen', content: 'fazenda', face: 'L', p: 0.02, a0: 4.4, a1: 5.3, z0: 1.02, z1: 1.52 });
-  wi({ kind: 'recorte', img: 'bento', face: 'L', p: 0.02, a0: 5.44, a1: 6.28, z0: 1.05, z1: 2.35 });
-  wi({ kind: 'finish', mat: 'cor', cor: 0xe2621b, face: 'L', p: 0.06, a0: 5.44, a1: 6.29, z0: 1.03, z1: 1.07 });
-  wi({ kind: 'finish', mat: 'cor', cor: 0x082a1d, face: 'L', p: 0.06, a0: 5.44, a1: 6.29, z0: 0, z1: 1.03 });
+  wi({ kind: 'logo', logo: 'agrovex', face: 'L', p: 0.02, a0: 4.3, a1: 5.08, z0: 1.72, z1: 2.28, plate: 'lightbox' });
+  wi({ kind: 'screen', content: 'fazenda', face: 'L', p: 0.02, a0: 4.3, a1: 5.08, z0: 1.12, z1: 1.56 });
+  wi({ kind: 'recorte', img: 'bento', face: 'L', p: 0.02, a0: 5.16, a1: 6.26, z0: 1.06, z1: 2.35 });
+  wi({ kind: 'finish', mat: 'cor', cor: 0xe2621b, face: 'L', p: 0.06, a0: 5.14, a1: 6.28, z0: 1.03, z1: 1.07 });
+  wi({ kind: 'finish', mat: 'cor', cor: 0x082a1d, face: 'L', p: 0.06, a0: 5.14, a1: 6.28, z0: 0, z1: 1.03 });
   // DEGRAU — parede azul-noite com a marca, a tela e o nome do Vicente (lado leste da divisória)
   wi({ kind: 'finish', mat: 'cor', cor: 0x151a30, face: 'L', p: 3.182, a0: 4.24, a1: 7.36, z0: 0.02, z1: FORRO });
   wi({ kind: 'logo', logo: 'degrau', face: 'L', p: 3.19, a0: 5.5, a1: 7.1, z0: 1.78, z1: 2.3, plate: 'lightbox' });
@@ -355,5 +356,5 @@
     { id: 'wc', title: 'WC feminino acessível', pos: [12.65, 9.05, 1.6], at: [12.85, 12.9, 1.0], fov: 74, ceiling: true },
   ];
 
-  root.VEX_MODEL = { H, DOOR_H, FORRO, plate, axesX, axesY, columns, rooms, noise, walls, furniture: F, wallItems: WI, lights, views, eco: { logos: eco, produto: 'agrovex' } };
+  root.VEX_MODEL = { H, DOOR_H, FORRO, plate, axesX, axesY, columns, rooms, noise, walls, furniture: F, wallItems: WI, lights, views, eco: { logos: eco.slice(0, 6), produto: 'agrovex' } };
 })(typeof window !== 'undefined' ? window : globalThis);

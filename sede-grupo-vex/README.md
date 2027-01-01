@@ -30,7 +30,7 @@ mesmo escritório.
 
 O escritório de agentes (`agentes.html` e `escritorio.html`) usa a planta nova, em `js/model.js`:
 
-- **Recepção** com o Grupo VEX e a parede das marcas: Sistema VEX, EAP Goiânia, Vexor Engenharia, VEX View, COMBINAÊ, Avesso e o AGROVEX;
+- **Recepção** com o Grupo VEX e a parede das marcas: Sistema VEX, EAP Goiânia, Vexor Engenharia, VEX View, COMBINAÊ, Avesso, Aura OS e Degrau, e a parede do AGROVEX com o touro mascote;
 - **Sala do CEO**;
 - **Centro de Operações**: 6 consoles e telão, com todos os agentes do Grupo VEX;
 - **AGROVEX**: 1 posto e mesa de conversa (a sala foi dividida em 01/01/2027; a entrada é pela recepção). O Bento aparece como vizinho (`VIZINHOS` em `js/agentes-ui.js`): é independente, não entra na equipe, nas reuniões nem nas rotinas;
