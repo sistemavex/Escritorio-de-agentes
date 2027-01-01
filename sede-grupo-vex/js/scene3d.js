@@ -388,6 +388,18 @@
     g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; for (let y = 340; y < 660; y += 64) { g.beginPath(); g.moveTo(30, y); g.lineTo(W - 30, y); g.stroke(); }
     g.font = `600 16px ${FONT_M}`; g.fillStyle = 'rgba(255,200,150,.9)'; g.textAlign = 'right'; g.fillText('DADOS ILUSTRATIVOS', W - 24, H - 18); return mkTex(c);
   }
+  function degrauTex() {
+    const W = 1280, H = 722, { c, g } = ui(W, H);
+    g.fillStyle = '#151a30'; g.fillRect(0, 0, W, H);
+    g.font = `800 58px ${FONT_D}`; g.fillStyle = '#fff'; g.fillText('Um degrau de cada vez', 60, 112);
+    g.font = `500 28px ${FONT_M}`; g.fillStyle = '#aab2d8'; g.fillText('Pessoal e empresas, no mesmo lugar', 60, 162);
+    ['CONTAS', 'CARTÕES', 'VENCIMENTOS', 'PLANO', 'META'].forEach((t, i) => {
+      const x = 60 + i * 234, h = 110 + i * 78, y = H - 64 - h, meta = i === 4;
+      g.fillStyle = meta ? '#ffe56b' : '#2438a6'; g.fillRect(x, y, 222, h);
+      g.font = `700 25px ${FONT_D}`; g.fillStyle = meta ? '#151a30' : '#fff'; g.fillText(t, x + 18, y + 44);
+    });
+    return mkTex(c);
+  }
   function combinaeTex() {
     const W = 1280, H = 726, c = cnv(W, H), g = c.getContext('2d');
     g.fillStyle = '#f7fafa'; g.fillRect(0, 0, W, H); drawLogo(g, 'combinae', 60, 34, 360, 90);
@@ -1089,7 +1101,7 @@
     MAT.ledTurquesa = new THREE.MeshBasicMaterial({ color: 0x4fe0ea, toneMapped: false });
     MAT.tileMat = std({ color: 0xffffff, map: TX.tile, roughness: 0.2 });
     const sg = M.wallItems.find(x => x.mat === 'supergrafico'); MAT.superMat = std({ map: supergraficoTex(sg ? sg.a1 - sg.a0 : 4.05), roughness: 0.85 });
-    SCREENS = { totem: totemTex(), reuniao: slideTex(), ceo: ceoScreenTex(), tv: tvTex(), fazenda: fazendaTex(), combinae: combinaeTex(),
+    SCREENS = { totem: totemTex(), reuniao: slideTex(), ceo: ceoScreenTex(), tv: tvTex(), fazenda: fazendaTex(), combinae: combinaeTex(), degrau: degrauTex(),
       crm: painelTex('COMERCIAL · CRM', 'Lola', ['Prospecção', 'Primeiro contato', 'Reunião', 'Proposta', 'Contrato'], true),
       caixa: painelTex('FINANCEIRO · SEMANA', 'Lúcia', ['A pagar hoje', 'Resto da semana', 'Próxima semana', 'Travado por documento', 'Atrasado']) };
     ['obras', 'cronograma', 'rdo', 'restricoes', 'suprimentos', 'produtividade'].forEach(k => { SCREENS[k] = dashboard(k); });

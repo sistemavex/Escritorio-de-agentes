@@ -10,7 +10,7 @@
  * Área interna da unidade: 18,60 x 13,00 = 241,8 m² (eixo das vedações de fechamento).
  *
  * Planta 2027: recepção com todas as marcas, sala do CEO, centro de operações (todos os agentes do
- * Grupo VEX), sala do AGROVEX (3 lugares), sala da COMBINAÊ (2 lugares), sala da Aura Beauté (Serena), reunião, copa e jogos.
+ * Grupo VEX), sala do AGROVEX (Bento), sala do Degrau (Vicente), sala da COMBINAÊ (2 lugares), sala da Aura Beauté (Serena), reunião, copa e jogos.
  */
 (function (root) {
   const H = 3.10;      // piso acabado -> laje (pé-direito livre, laje aparente)
@@ -28,7 +28,8 @@
 
   const rooms = [
     { id: 'ceo', n: '01', name: 'Sala do CEO', sub: 'Thiago Siqueira', x0: 0, y0: 0, x1: 5.6, y1: 4.2, floor: 'oak', ceil: 'forro', occ: 1, cap: '1 posto + 5 lugares' },
-    { id: 'agrovex', n: '02', name: 'AGROVEX', sub: 'gestão rural', x0: 0, y0: 4.2, x1: 5.6, y1: 7.4, floor: 'oak', ceil: 'forro', occ: 3, cap: '3 postos + mesa' },
+    { id: 'agrovex', n: '02', name: 'AGROVEX', sub: 'gestão rural', x0: 0, y0: 4.2, x1: 3.1, y1: 7.4, floor: 'oak', ceil: 'forro', occ: 1, cap: '1 posto + mesa' },
+    { id: 'degrau', n: '13', name: 'Degrau', sub: 'finanças', x0: 3.1, y0: 4.2, x1: 5.6, y1: 7.4, floor: 'oak', ceil: 'forro', occ: 1, cap: '1 posto + 2 lugares' },
     { id: 'recepcao', n: '03', name: 'Recepção', x0: 0, y0: 7.4, x1: 6.8, y1: 13, floor: 'concrete', ceil: 'exposed', occ: 1, cap: '1 posto + 2 espera' },
     { id: 'operacoes', n: '04', name: 'Centro de Operações', short: 'Centro de Operações', x0: 5.6, y0: 0, x1: 12.6, y1: 7.4, floor: 'concrete', ceil: 'exposed', occ: 6, cap: '6 consoles + daily + TI' },
     { id: 'combinae', n: '05', name: 'COMBINAÊ', sub: 'profissionais e oportunidades', x0: 12.6, y0: 0, x1: 15.6, y1: 3.6, floor: 'concrete', ceil: 'forro', occ: 2, cap: '2 postos' },
@@ -43,7 +44,7 @@
   rooms.forEach(r => { r.area = +((r.x1 - r.x0) * (r.y1 - r.y0)).toFixed(2); });
 
   // Zoneamento acústico usado na planta (camada "Ruído").
-  const noise = { ceo: 'quiet', agrovex: 'quiet', reuniao: 'quiet', combinae: 'medium', aura: 'quiet', recepcao: 'medium', operacoes: 'medium', galeria: 'medium', wcf: 'buffer', wcm: 'buffer', copa: 'loud', jogos: 'loud' };
+  const noise = { ceo: 'quiet', agrovex: 'quiet', degrau: 'quiet', reuniao: 'quiet', combinae: 'medium', aura: 'quiet', recepcao: 'medium', operacoes: 'medium', galeria: 'medium', wcf: 'buffer', wcm: 'buffer', copa: 'loud', jogos: 'loud' };
 
   /*
    * Vedações. Todas ortogonais.
@@ -64,7 +65,9 @@
     // bloco oeste: CEO, AGROVEX, recepção — vidro com faixa jateada onde há sigilo
     { id: 'ceo-l', axis: 'v', c: 5.6, a: 0, b: 4.2, type: 'glass', frost: true, open: [{ a: 3.1, b: 4.0, kind: 'glassdoor', hinge: 'end', into: -1 }] },
     { id: 'ceo-s', axis: 'h', c: 4.2, a: 0, b: 5.6, type: 'glass', frost: true },
-    { id: 'agro-l', axis: 'v', c: 5.6, a: 4.2, b: 7.4, type: 'glass', open: [{ a: 6.35, b: 7.25, kind: 'glassdoor', hinge: 'end', into: -1 }] },
+    // (01/01/2027) a sala do AGROVEX foi dividida: a metade leste virou a sala do Degrau (Vicente). O AGROVEX entra pela recepção.
+    { id: 'agro-degrau', axis: 'v', c: 3.1, a: 4.2, b: 7.4, type: 'glass', frost: true },
+    { id: 'degrau-l', axis: 'v', c: 5.6, a: 4.2, b: 7.4, type: 'glass', frost: true, open: [{ a: 6.35, b: 7.25, kind: 'glassdoor', hinge: 'end', into: -1 }] },
     { id: 'heroi', axis: 'h', c: 7.4, a: 0, b: 5.6, type: 'glass', frost: true, open: [{ a: 0.2, b: 1.1, kind: 'glassdoor', hinge: 'start', into: -1 }] },
     { id: 'rec-acesso', axis: 'v', c: 6.8, a: 7.4, b: 8.9, type: 'glass', open: [{ a: 7.65, b: 8.65, kind: 'glassdoor', hinge: 'start', into: 1, label: 'acesso controlado' }] },
     { id: 'reu-o', axis: 'v', c: 6.8, a: 8.9, b: 13.0, type: 'glass', frost: true, open: [{ a: 9.1, b: 10.0, kind: 'glassdoor', hinge: 'start', into: 1 }] },
@@ -110,16 +113,22 @@
   add({ t: 'plant', x: 1.75, y: 12.6, s: 0.55, h: 1.6 });
   add({ t: 'panel', x: 6.62, y: 10.12, w: 0.12, d: 2.78, h: 2.85, mat: 'grafite' }); // parede do AGROVEX
 
-  // 02 AGROVEX — 3 postos voltados para o norte, mesa redonda para receber a fazenda
-  [0.75, 2.35, 3.95].forEach((x) => {
-    add({ t: 'desk', x, y: 4.32, w: 1.5, d: 0.72, r: 0, mon: 2, mat: 'oak' });
-    add({ t: 'chair', x: x + 0.75, y: 5.42, r: 0 });
-  });
-  add({ t: 'rug', x: 1.9, y: 5.95, w: 2.4, d: 1.35, cor: 0x1d4a35 });
-  add({ t: 'roundtable', x: 3.1, y: 6.62, s: 0.85 });
-  add({ t: 'chair', x: 2.4, y: 6.62, r: 90, kind: 'guest' });
-  add({ t: 'chair', x: 3.8, y: 6.62, r: 270, kind: 'guest' });
-  add({ t: 'plant', x: 1.6, y: 7.0, s: 0.42, h: 1.0 });
+  // 02 AGROVEX — posto do Bento voltado para o norte, mesa redonda para receber a fazenda
+  add({ t: 'desk', x: 0.85, y: 4.32, w: 1.5, d: 0.72, r: 0, mon: 2, mat: 'oak' });
+  add({ t: 'chair', x: 1.6, y: 5.42, r: 0 });
+  add({ t: 'rug', x: 1.2, y: 5.98, w: 1.8, d: 1.3, cor: 0x1d4a35 });
+  add({ t: 'roundtable', x: 2.1, y: 6.62, s: 0.7 });
+  add({ t: 'chair', x: 1.5, y: 6.62, r: 90, kind: 'guest' });
+  add({ t: 'chair', x: 2.7, y: 6.62, r: 270, kind: 'guest' });
+  add({ t: 'plant', x: 2.66, y: 4.62, s: 0.34, h: 0.85 });
+
+  // 13 DEGRAU — posto do Vicente e mesa de conversa; a marca fica na parede oeste, de frente para a porta
+  add({ t: 'desk', x: 3.85, y: 4.32, w: 1.5, d: 0.72, r: 0, mon: 2, mat: 'oak' });
+  add({ t: 'chair', x: 4.6, y: 5.42, r: 0 });
+  add({ t: 'rug', x: 3.25, y: 5.95, w: 1.45, d: 1.35, cor: 0x232a4d });
+  add({ t: 'roundtable', x: 3.68, y: 6.7, s: 0.6 });
+  add({ t: 'chair', x: 3.68, y: 6.12, r: 180, kind: 'guest' });
+  add({ t: 'chair', x: 4.26, y: 6.7, r: 270, kind: 'guest' });
 
   // 01 CEO
   add({ t: 'credenza', x: 0.05, y: 0.95, w: 0.5, d: 2.3, h: 0.72, mat: 'oakDark' });
@@ -251,6 +260,11 @@
   wi({ kind: 'recorte', img: 'bento', face: 'L', p: 0.02, a0: 5.44, a1: 6.28, z0: 1.05, z1: 2.35 });
   wi({ kind: 'finish', mat: 'cor', cor: 0xe2621b, face: 'L', p: 0.06, a0: 5.44, a1: 6.29, z0: 1.03, z1: 1.07 });
   wi({ kind: 'finish', mat: 'cor', cor: 0x082a1d, face: 'L', p: 0.06, a0: 5.44, a1: 6.29, z0: 0, z1: 1.03 });
+  // DEGRAU — parede azul-noite com a marca, a tela e o nome do Vicente (lado leste da divisória)
+  wi({ kind: 'finish', mat: 'cor', cor: 0x151a30, face: 'L', p: 3.182, a0: 4.24, a1: 7.36, z0: 0.02, z1: FORRO });
+  wi({ kind: 'logo', logo: 'degrau', face: 'L', p: 3.19, a0: 5.5, a1: 7.1, z0: 1.78, z1: 2.3, plate: 'lightbox' });
+  wi({ kind: 'screen', content: 'degrau', face: 'L', p: 3.19, a0: 5.68, a1: 6.92, z0: 0.96, z1: 1.66 });
+  wi({ kind: 'texto', texto: 'VICENTE', cor: '#ffe56b', face: 'L', p: 3.19, a0: 4.38, a1: 5.3, z0: 1.9, z1: 2.14 });
   // COMBINAÊ — painel petróleo com a marca e a tela do aplicativo
   wi({ kind: 'finish', mat: 'cor', cor: 0x004e5a, face: 'L', p: 12.822, a0: 1.35, a1: 3.5, z0: 0.02, z1: 2.6 });
   wi({ kind: 'logo', logo: 'combinae', face: 'L', p: 12.83, a0: 1.5, a1: 3.35, z0: 1.78, z1: 2.42, plate: 'lightbox' });
@@ -296,7 +310,7 @@
     wi({ kind: 'finish', mat: 'porcelainWall', face: 'N', p: 12.995, a0: x0 + 0.06, a1: x1 - 0.06, z0: 0, z1: 2.1 });
   });
   // Placas de porta (sinalização adesiva no vidro ou na parede)
-  [['01 CEO', 'L', 5.64, 2.7], ['02 AGROVEX', 'L', 5.64, 5.95], ['04 OPERAÇÕES', 'S', 7.44, 9.6], ['05 COMBINAÊ', 'O', 12.56, 1.2], ['09 AURA BEAUTÉ', 'O', 15.56, 1.3],
+  [['01 CEO', 'L', 5.64, 2.7], ['02 AGROVEX', 'S', 7.44, 1.13], ['13 DEGRAU', 'L', 5.64, 5.95], ['04 OPERAÇÕES', 'S', 7.44, 9.6], ['05 COMBINAÊ', 'O', 12.56, 1.2], ['09 AURA BEAUTÉ', 'O', 15.56, 1.3],
    ['06 COPA', 'S', 7.44, 13.8], ['08 REUNIÃO', 'N', 8.86, 10.42], ['10 WC FEM.', 'N', 8.84, 12.95],
    ['11 WC MASC.', 'N', 8.84, 14.65], ['12 JOGOS', 'N', 8.86, 16.4]].forEach(([s, face, p, c]) =>
     wi({ kind: 'sign', text: s, face, p, a0: c, a1: c + 0.34, z0: 1.5, z1: 1.62 }));
@@ -314,7 +328,7 @@
     { x0: 16.4, y0: 10.3, x1: 17.6, y1: 10.3, z: 2.2 }, { x0: 15.6, y0: 12.0, x1: 18.2, y1: 12.0, z: 2.8 },
     // salas com forro (embutidas)
     { x0: 0.8, y0: 1.4, x1: 3.2, y1: 1.4, z: FORRO - 0.01 }, { x0: 0.8, y0: 2.9, x1: 3.2, y1: 2.9, z: FORRO - 0.01 }, { x0: 3.9, y0: 0.6, x1: 3.9, y1: 3.3, z: FORRO - 0.01 },
-    { x0: 0.5, y0: 5.6, x1: 2.3, y1: 5.6, z: FORRO - 0.01 }, { x0: 3.3, y0: 5.6, x1: 5.2, y1: 5.6, z: FORRO - 0.01 },
+    { x0: 0.5, y0: 5.6, x1: 2.7, y1: 5.6, z: FORRO - 0.01 }, { x0: 3.5, y0: 5.6, x1: 5.2, y1: 5.6, z: FORRO - 0.01 },
     { x0: 7.5, y0: 10.95, x1: 10.5, y1: 10.95, z: FORRO - 0.01 }, { x0: 7.2, y0: 9.5, x1: 11.3, y1: 9.5, z: FORRO - 0.01 }, { x0: 7.2, y0: 12.4, x1: 11.3, y1: 12.4, z: FORRO - 0.01 },
     { x0: 13.0, y0: 1.0, x1: 18.2, y1: 1.0, z: FORRO - 0.01 }, { x0: 13.0, y0: 2.4, x1: 18.2, y1: 2.4, z: FORRO - 0.01 },
     { x0: 12.65, y0: 9.4, x1: 12.65, y1: 12.6, z: FORRO - 0.01 }, { x0: 14.35, y0: 9.4, x1: 14.35, y1: 12.6, z: FORRO - 0.01 },
@@ -332,7 +346,8 @@
     { id: 'operacoes', title: 'Centro de Operações', pos: [6.0, 6.75, 1.95], at: [12.0, 2.75, 1.25], fov: 68, ceiling: true },
     { id: 'painel', title: 'Centro de Operações — telão', pos: [6.55, 3.75, 1.75], at: [12.35, 3.78, 1.5], fov: 58, ceiling: true },
     { id: 'reuniao', title: 'Sala de reunião', pos: [7.0, 10.45, 1.7], at: [11.53, 11.0, 1.25], fov: 64, ceiling: true },
-    { id: 'agrovex', title: 'Sala do AGROVEX', pos: [5.4, 7.15, 1.75], at: [0.6, 5.1, 1.15], fov: 68, ceiling: true },
+    { id: 'agrovex', title: 'Sala do AGROVEX', pos: [2.95, 7.2, 1.75], at: [0.5, 4.75, 1.2], fov: 74, ceiling: true },
+    { id: 'degrau', title: 'Sala do Degrau', pos: [5.45, 7.2, 1.75], at: [3.3, 5.1, 1.2], fov: 74, ceiling: true },
     { id: 'combinae', title: 'Sala da COMBINAÊ', pos: [15.4, 0.35, 1.75], at: [12.9, 2.75, 1.15], fov: 68, ceiling: true },
     { id: 'aura', title: 'Sala da Aura Beauté', pos: [18.35, 0.35, 1.75], at: [15.9, 2.7, 1.15], fov: 68, ceiling: true },
     { id: 'copa', title: 'Copa e convivência', pos: [12.85, 7.15, 1.6], at: [18.2, 4.3, 1.1], fov: 70, ceiling: true },

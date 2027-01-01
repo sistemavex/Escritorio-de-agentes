@@ -58,12 +58,15 @@
   /* ------------------------------------------------------------ vizinhos: agentes independentes, com conta e sistema próprios.
      Aparecem no escritório, mas não entram na equipe, nas reuniões nem nas rotinas do Grupo VEX. */
   const VIZINHOS = [
-    { id: 'viz-bento', name: 'Bento', role: 'Agente do AGROVEX', emoji: '🐂', vizinho: true, status: 'trabalhando', slot3d: 'agro-2', sala: 'agrovex', logo: 'agrovex', reuniao: false,
+    { id: 'viz-bento', name: 'Bento', role: 'Agente do AGROVEX', emoji: '🐂', vizinho: true, status: 'trabalhando', slot3d: 'agro-1', sala: 'agrovex', logo: 'agrovex', reuniao: false,
       brief: 'O Bento cuida do AGROVEX, o sistema da Fazenda 2 Irmãos desenvolvido pelo Sistema VEX. É independente dos agentes do Grupo VEX: tem conta e dados só da fazenda, responde no grupo da fazenda e fica fora da reunião e do grupo das obras.',
       look: { skin: '#b9774a', hair: '#1a120d', style: 'raspado', shirt: '#0f4a33', pants: '#2b3038', shoes: '#4a2c17', top: 'polo', beard: 'cheia', glasses: null, chapeu: '#7a4a24' } },
     { id: 'viz-serena', name: 'Serena', role: 'Agente do Aura OS', emoji: '🌸', vizinho: true, status: 'trabalhando', slot3d: 'aura-1', sala: 'aura', logo: 'aura', reuniao: false,
       brief: 'A Serena cuida do Aura OS, o sistema do studio Aura Beauté. É independente dos agentes do Grupo VEX, do AGROVEX e da COMBINAÊ: tem chaves só do Aura OS, responde nos grupos da Aura (ADM: tudo; Equipe: só agenda, sem valores) e fica fora da reunião e do grupo das obras.',
       look: { skin: '#d9a07a', hair: '#3a2016', style: 'longo', shirt: '#5c1f2e', pants: '#2b2228', shoes: '#3a2420', top: 'social', beard: null, glasses: null } },
+    { id: 'viz-vicente', name: 'Vicente', role: 'Agente do Degrau', emoji: '📈', vizinho: true, status: 'trabalhando', slot3d: 'degrau-1', sala: 'degrau', logo: 'degrau', reuniao: false,
+      brief: 'O Vicente cuida do Degrau, o sistema de finanças pessoais e das empresas do dono. É independente dos agentes do Grupo VEX e fica fora da reunião e dos grupos. A sala já está pronta; a ligação com o sistema ainda vai ser feita.',
+      look: { skin: '#e0a878', hair: '#3b3330', style: 'curto', shirt: '#2438a6', pants: '#151a30', shoes: '#15181f', top: 'social', beard: 'cavanhaque', glasses: 'redondo' } },
   ];
   // mesa de cada agente no centro de operações (ajuste feito uma vez; depois vale a escolha na ficha)
   const MESAS_2027 = { 'vex-coordenador-obras': 'ops-1', 'vex-suprimentos': 'ops-2', 'vex-financeiro': 'ops-3', 'vex-comercial': 'ops-4', 'vex-diretor-operacoes': 'ops-5' };
@@ -80,8 +83,10 @@
       a.look = Object.assign({}, a.look, { shirt: VIZINHOS[1].look.shirt });
       return;
     }
+    // (01/01/2027) a sala foi dividida com o Degrau e ficou com uma mesa: quem tinha a mesa antiga salva vai para ela
+    if (ehBento(a) && /^agro-[23]$/.test(a.slot3d || '')) a.slot3d = 'agro-1';
     if (!ehBento(a) || a.salaAgrovex) return;
-    a.salaAgrovex = true; a.slot3d = 'agro-2'; a.reuniao = false;
+    a.salaAgrovex = true; a.slot3d = 'agro-1'; a.reuniao = false;
     a.look = Object.assign({}, a.look, { shirt: VIZINHOS[0].look.shirt, top: 'polo', chapeu: VIZINHOS[0].look.chapeu });
   }
   const sincronizar = (opts) => world.sync([...team, ...vizinhos()], opts);
@@ -247,8 +252,14 @@
     if (a.locked) return;
     team = team.filter(x => x.id !== a.id); if (selected === a.id) selected = null; save(); sincronizar(); render(); toast(a.name + ' saiu da equipe.');
   }
+  // vizinho tem sala própria: a câmera entra na sala dele (de fora, as paredes escondem o boneco)
+  function verAgente(id) {
+    const a = agent(id), sel = $('#view'), v = a && a.vizinho && window.VEX_MODEL.views.find(x => x.id === a.sala);
+    if (!v) return world.focusAgent(id);
+    viewer.go(v.id); viewer.setCeiling(true); $('#ceiling').checked = true; if (sel) sel.value = v.id;
+  }
   function select(id) {
-    selected = id; world.setSelected(id); if (id) world.focusAgent(id);
+    selected = id; world.setSelected(id); if (id) verAgente(id);
     switchTab('equipe'); render();
   }
 

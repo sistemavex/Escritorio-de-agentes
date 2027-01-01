@@ -21,7 +21,7 @@
         work.push({ id: 'ops-' + n, room: 'operacoes', x: c.x, y: c.y, r: c.r, h: 0.53, pose: 'work', label: `Operações · posto ${String(n).padStart(2, '0')} · ${lado.toLowerCase()}` });
       });
     });
-    const conta = {}, PREF = { operacoes: ['ops-', 'Centro de Operações · console '], agrovex: ['agro-', 'AGROVEX · posto '], combinae: ['comb-', 'COMBINAÊ · posto '], aura: ['aura-', 'Aura Beauté · posto '] };
+    const conta = {}, PREF = { operacoes: ['ops-', 'Centro de Operações · console '], agrovex: ['agro-', 'AGROVEX · posto '], combinae: ['comb-', 'COMBINAÊ · posto '], aura: ['aura-', 'Aura Beauté · posto '], degrau: ['degrau-', 'Degrau · posto '] };
     M.furniture.filter(o => o.t === 'chair').forEach(c => {
       const room = roomOf(c.x, c.y);
       if (c.kind === 'meeting') return meet.push({ id: 'reu-' + (meet.length + 1), room, x: c.x, y: c.y, r: c.r, h: 0.53, pose: 'sit', label: 'Sala de reunião' });
@@ -347,7 +347,7 @@
       const pref = a.slot3d && slotById(a.slot3d);
       if (pref && !occ.has(pref.id) && pref.id !== 'ceo') return pref;
       const role = (a.role || '') + ' ' + (a.name || '');
-      const room = /agrovex|fazenda|rural/i.test(role) ? 'agrovex' : /aura/i.test(role) ? 'aura' : /combina/i.test(role) ? 'combinae' : /recep|atendimento ao visit/i.test(role) ? 'recepcao' : 'operacoes';
+      const room = /agrovex|fazenda|rural/i.test(role) ? 'agrovex' : /aura/i.test(role) ? 'aura' : /degrau/i.test(role) ? 'degrau' : /combina/i.test(role) ? 'combinae' : /recep|atendimento ao visit/i.test(role) ? 'recepcao' : 'operacoes';
       const f = freeIn(SLOTS.work).filter(s => s.id !== 'ceo');
       const pick = f.find(s => s.room === room && !s.spare) || f.find(s => s.room === 'operacoes' && !s.spare) || f.find(s => !s.spare) || f[0] || SLOTS.work[0];
       a.slot3d = pick.spare ? null : pick.id;

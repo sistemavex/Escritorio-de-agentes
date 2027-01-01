@@ -33,7 +33,8 @@ O escritório de agentes (`agentes.html` e `escritorio.html`) usa a planta nova,
 - **Recepção** com o Grupo VEX e a parede das marcas: Sistema VEX, EAP Goiânia, Vexor Engenharia, VEX View, COMBINAÊ, Avesso e o AGROVEX;
 - **Sala do CEO**;
 - **Centro de Operações**: 6 consoles e telão, com todos os agentes do Grupo VEX;
-- **AGROVEX**: 3 lugares. O Bento aparece como vizinho (`VIZINHOS` em `js/agentes-ui.js`): é independente, não entra na equipe, nas reuniões nem nas rotinas;
+- **AGROVEX**: 1 posto e mesa de conversa (a sala foi dividida em 01/01/2027; a entrada é pela recepção). O Bento aparece como vizinho (`VIZINHOS` em `js/agentes-ui.js`): é independente, não entra na equipe, nas reuniões nem nas rotinas;
+- **Degrau**: a sala do Vicente, vizinho independente como o Bento (por enquanto só a sala e o personagem, sem ligação com o sistema);
 - **COMBINAÊ**: 2 lugares (a sala foi dividida em 27/12/2026);
 - **Aura Beauté**: a sala da Serena (agente 11 do Aura OS), vizinha independente como o Bento: fora da equipe, das reuniões e das rotinas;
 - reunião, copa e jogos.
