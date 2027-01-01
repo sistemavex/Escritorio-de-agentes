@@ -19,6 +19,8 @@ const ARQ_SEGREDOS = process.env.VEX_SEGREDOS || path.join(os.homedir(), '.vex-a
 const SERVIDOR_VEX = path.join(__dirname, 'agentes-vex', 'mcp-vex', 'servidor.js');
 // (27/12/2026) Serena (agente 11): ferramentas do AURA OS, com chave própria (nada do Sistema VEX)
 const SERVIDOR_AURA = path.join(__dirname, 'agentes-vex', 'mcp-aura', 'servidor.js');
+// (01/01/2027) Vicente (agente 12): Degrau, só leitura, com chave própria
+const SERVIDOR_DEGRAU = path.join(__dirname, 'agentes-vex', 'mcp-degrau', 'servidor.js');
 
 /** Lê o arquivo de segredos (CHAVE=valor por linha; # é comentário). Relê a cada chamada: dá para trocar sem reiniciar. */
 function segredos() {
@@ -32,9 +34,15 @@ function segredos() {
   return out;
 }
 
-/** Ambiente para o processo do Claude Code: o do escritório + os segredos. */
-function ambiente() {
-  return Object.assign({}, process.env, segredos());
+/**
+ * Ambiente para o processo do Claude Code: o do escritório + os segredos.
+ * O Degrau é privado: a chave dele só vai para o Vicente (passe a pasta do agente), e o Vicente não recebe a de mais ninguém.
+ */
+const doDegrau = (chave) => chave.startsWith('DEGRAU_');
+function ambiente(pasta) {
+  const ag = pasta ? lerAgente(pasta) : null, privado = !!(ag && ag.exclusivo === 'degrau');
+  const dele = Object.fromEntries(Object.entries(segredos()).filter(([k]) => doDegrau(k) === privado));
+  return Object.assign({}, process.env, dele);
 }
 
 function lerAgente(pasta) {
@@ -60,6 +68,7 @@ function argsDoAgente(pasta, { pedidoPor = null } = {}) {
   // Serena: integração "Aura OS" (conversa com o dono no escritório usa a chave do grupo ADM)
   const aura = (ag.integracoes || []).find(i => /aura os/i.test(i.nome || '') && i.conectado === true);
   if (aura) return argsDaSerena('adm', extras);
+  if (ag.exclusivo === 'degrau') return argsDoVicente(pasta);
   const vex = (ag.integracoes || []).find(i => /sistema vex/i.test(i.nome || '') && i.conectado === true);
   if (!vex) return { args: extras.length ? ['--allowedTools', extras.join(',')] : [], aviso: null, modoRotina: null };
 
@@ -107,6 +116,23 @@ function argsDaSerena(escopo, extras = []) {
     },
   };
   return { args: ['--mcp-config', JSON.stringify(config), '--strict-mcp-config', '--allowedTools', ['mcp__aura', ...extras].join(',')], aviso: null, modoRotina: null };
+}
+
+/** Vicente: só as ferramentas do Degrau. Sem terminal, sem internet e sem ajudantes, para nada sair daqui. */
+function argsDoVicente(pasta) {
+  const travas = ['--strict-mcp-config', '--disallowedTools', 'Bash,PowerShell,WebFetch,WebSearch,Task,Agent'];
+  const env = ambiente(pasta);
+  if (!env.DEGRAU_TOKEN) return { args: travas, modoRotina: null, aviso: `Falta DEGRAU_TOKEN em ${ARQ_SEGREDOS} (chave gerada no Degrau › Backup e senha › Vicente).` };
+  const config = {
+    mcpServers: {
+      degrau: {
+        command: process.execPath,
+        args: [SERVIDOR_DEGRAU],
+        env: { DEGRAU_AGENTE_TOKEN: '${DEGRAU_TOKEN}', DEGRAU_API_URL: env.DEGRAU_API_URL || 'https://degrau.net' },
+      },
+    },
+  };
+  return { args: ['--mcp-config', JSON.stringify(config), ...travas, '--allowedTools', 'mcp__degrau'], aviso: null, modoRotina: null };
 }
 
 module.exports = { argsDoAgente, argsDaSerena, ambiente, segredos, ARQ_SEGREDOS };

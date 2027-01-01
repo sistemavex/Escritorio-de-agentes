@@ -212,6 +212,24 @@ const EQUIPE_BAK = path.join(ROOT, 'data', 'equipe.bak.json');
   }
 })();
 
+// (01/01/2027) Vicente (agente 12, Degrau): entra no registro desta máquina uma vez. Privado: só conversa com o dono, no escritório.
+(function migrarVicente() {
+  const MIG = path.join(ROOT, 'data', 'migracoes.json');
+  let feitas = {};
+  try { feitas = JSON.parse(fs.readFileSync(MIG, 'utf8')); } catch (e) { /* primeira vez */ }
+  if (feitas['vicente-degrau'] || !fs.existsSync(REGISTRO)) return;
+  try {
+    const exemplo = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'sistemas.exemplo.json'), 'utf8'))['degrau-vicente'];
+    const reg = JSON.parse(fs.readFileSync(REGISTRO, 'utf8'));
+    if (exemplo && !reg['degrau-vicente']) { reg['degrau-vicente'] = exemplo; fs.writeFileSync(REGISTRO, JSON.stringify(reg, null, 2) + '\n'); }
+    feitas['vicente-degrau'] = new Date().toISOString();
+    fs.writeFileSync(MIG, JSON.stringify(feitas, null, 2) + '\n');
+    console.log('  Vicente (Degrau) no registro. Falta só a chave DEGRAU_TOKEN no arquivo de segredos.');
+  } catch (e) {
+    console.error('  Não consegui registrar o Vicente:', e.message);
+  }
+})();
+
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css':  'text/css; charset=utf-8',
@@ -777,7 +795,7 @@ function perguntar(id, texto, modo) {
   let saida = '', erroSaida = '';
   const proc = spawn(CLAUDE_BIN, args, {
     cwd: s.pasta,
-    env: INTEGRACOES.ambiente(), // inclui as chaves do arquivo de segredos (fora do git)
+    env: INTEGRACOES.ambiente(s.pasta), // inclui as chaves do arquivo de segredos (fora do git)
     stdio: ['pipe', 'pipe', 'pipe']
   });
   c.proc = proc;

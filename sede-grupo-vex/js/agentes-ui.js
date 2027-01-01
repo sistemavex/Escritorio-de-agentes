@@ -64,8 +64,8 @@
     { id: 'viz-serena', name: 'Serena', role: 'Agente do Aura OS', emoji: '🌸', vizinho: true, status: 'trabalhando', slot3d: 'aura-1', sala: 'aura', logo: 'aura', reuniao: false,
       brief: 'A Serena cuida do Aura OS, o sistema do studio Aura Beauté. É independente dos agentes do Grupo VEX, do AGROVEX e da COMBINAÊ: tem chaves só do Aura OS, responde nos grupos da Aura (ADM: tudo; Equipe: só agenda, sem valores) e fica fora da reunião e do grupo das obras.',
       look: { skin: '#d9a07a', hair: '#3a2016', style: 'longo', shirt: '#5c1f2e', pants: '#2b2228', shoes: '#3a2420', top: 'social', beard: null, glasses: null } },
-    { id: 'viz-vicente', name: 'Vicente', role: 'Agente do Degrau', emoji: '📈', vizinho: true, status: 'trabalhando', slot3d: 'degrau-1', sala: 'degrau', logo: 'degrau', reuniao: false,
-      brief: 'O Vicente cuida do Degrau, o sistema de finanças pessoais e das empresas do dono. É independente dos agentes do Grupo VEX e fica fora da reunião e dos grupos. A sala já está pronta; a ligação com o sistema ainda vai ser feita.',
+    { id: 'viz-vicente', name: 'Vicente', role: 'Agente do Degrau', emoji: '📈', vizinho: true, status: 'trabalhando', slot3d: 'degrau-1', sala: 'degrau', logo: 'degrau', reuniao: false, sistema: 'degrau-vicente',
+      brief: 'O Vicente cuida do Degrau, o sistema de finanças pessoais e das empresas do dono. Só consulta, não altera nada, e responde só aqui no escritório: fica fora da reunião, das rotinas e dos grupos.',
       look: { skin: '#e0a878', hair: '#3b3330', style: 'curto', shirt: '#2438a6', pants: '#151a30', shoes: '#15181f', top: 'social', beard: 'cavanhaque', glasses: 'redondo' } },
   ];
   // mesa de cada agente no centro de operações (ajuste feito uma vez; depois vale a escolha na ficha)
@@ -357,8 +357,8 @@
       <div id="c-claude"></div>
       <div class="chatlog" id="c-log"></div>
       ${(s.comandos || []).length ? `<div class="row" id="c-cmds" aria-label="Comandos rápidos">${s.comandos.map(c => `<button class="btn" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-      <div class="field"><label for="c-txt">Pergunta</label><textarea id="c-txt" placeholder="Ex.: quais obras estão com RDO atrasado?"></textarea></div>
-      <div class="row"><select id="c-modo" class="btn" aria-label="Modo"><option value="investigar">Investigar (só lê)</option><option value="resolver">Resolver (pode editar o projeto)</option></select>
+      <div class="field"><label for="c-txt">Pergunta</label><textarea id="c-txt" placeholder="${a.vizinho ? 'Ex.: o que vence nesta semana?' : 'Ex.: quais obras estão com RDO atrasado?'}"></textarea></div>
+      <div class="row"><select id="c-modo" class="btn" aria-label="Modo">${a.vizinho ? '<option value="investigar">Perguntar (só consulta)</option><option value="resolver">Anotar na memória dele</option>' : '<option value="investigar">Investigar (só lê)</option><option value="resolver">Resolver (pode editar o projeto)</option>'}</select>
       <button class="btn primary" id="c-env">Enviar</button><button class="btn" id="c-limpar">Nova conversa</button><span class="muted" id="c-st"></span></div>`, () => { alive = false; clearTimeout(poll); });
     if (claude && (!claude.instalado || !claude.conectado)) $('#c-claude', body).innerHTML = `<p class="notice">${claude.instalado ? 'O Claude Code está instalado, mas não está logado nesta máquina. Rode <b>claude</b> no terminal e faça login.' : 'O Claude Code não foi encontrado nesta máquina.'}</p>`;
     async function load() {
@@ -396,7 +396,8 @@
     if (a.vizinho) return `<div class="card" id="card">
       <div style="background:#fff;padding:14px;border-radius:8px;text-align:center"><img src="${window.VEX_LOGOS[a.logo]}" alt="${esc(a.logo)}" style="max-width:100%;max-height:96px"></div>
       <div class="head"><div class="em">${esc(a.emoji)}</div><div><h2>${esc(a.name)}</h2><p class="muted">${esc(a.role)}</p></div></div>
-      <p class="muted">${esc(a.brief)}</p></div>`;
+      <p class="muted">${esc(a.brief)}</p>
+      ${a.sistema ? (live && sys(a.sistema) ? '<div class="row"><button class="btn primary" data-a="chat">💬 Conversar</button></div>' : `<p class="muted">${live ? 'Ainda não está no registro deste servidor.' : 'A conversa funciona pelo servidor do escritório.'}</p>`) : ''}</div>`;
     const s = sys(a.sistema), occ = world.occupied(a.id);
     const stations = world.slots.work.filter(x => !x.spare && (x.id !== 'ceo' || a.boss));
     const options = stations.map(x => { const who = occ.get(x.id); const n = who && agent(who); return `<option value="${x.id}" ${a.slot3d === x.id ? 'selected' : ''} ${n ? 'disabled' : ''}>${esc(x.label)}${n ? ' · ' + esc(n.name) : ''}</option>`; }).join('');
@@ -429,7 +430,8 @@
     </div>`;
   }
   function bindCard(a) {
-    const c = $('#card'); if (!c || a.vizinho) return;
+    const c = $('#card'); if (!c) return;
+    if (a.vizinho) { const b = c.querySelector('[data-a="chat"]'); if (b) b.addEventListener('click', () => conversar(a)); return; }
     c.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => setStatus(a, b.dataset.st)));
     const mesa = $('#k-mesa', c); if (mesa) mesa.addEventListener('change', () => { a.slot3d = mesa.value || null; if (a.status !== 'trabalhando') a.status = 'trabalhando'; save(); sincronizar(); render(); });
     const reu = $('#k-reu', c); if (reu) reu.addEventListener('change', () => { a.reuniao = reu.checked; save(); });
@@ -510,7 +512,7 @@
   }
   function renderContratar() {
     const p = $('#p-contratar');
-    const livres = sistemas.filter(s => !team.some(a => a.sistema === s.id));
+    const livres = sistemas.filter(s => ![...team, ...VIZINHOS].some(a => a.sistema === s.id));
     p.innerHTML = `${live ? '' : demoNote}
       <div class="row" style="justify-content:space-between"><h2>Contratar</h2><button class="btn primary" id="cad">+ Cadastrar agente</button></div>
       <p class="muted">Cada agente ganha uma mesa real na sede. Para trabalhar de verdade, ligue a ele o sistema que ele opera (um projeto no seu computador ou um site).</p>

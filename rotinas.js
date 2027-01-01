@@ -76,6 +76,7 @@ function executar(r, agendada, manual) {
   return new Promise((resolve) => {
     const s = dep.lerRegistro()[r.sistema];
     if (!s || !s.pasta || !fs.existsSync(s.pasta)) return resolve({ ok: false, erro: 'agente sem pasta no registro: ' + r.sistema });
+    if (s.privado) return resolve({ ok: false, erro: 'agente privado não faz rotina' });
     const nome = dep.nomeDoAgente(r.sistema) || s.nome || r.sistema;
     const quando = new Date(agendada);
     const prompt =
@@ -188,6 +189,7 @@ function salvarLista(lista) {
     const dias = [...new Set((x.dias || []).map(Number).filter(n => n >= 0 && n <= 6))].sort();
     const comando = String(x.comando || '').trim().slice(0, 400);
     if (!reg[x.sistema]) return { ok: false, motivo: 'agente desconhecido: ' + x.sistema };
+    if (reg[x.sistema].privado) return { ok: false, motivo: 'este agente é privado: não faz rotina, porque o resultado iria para os avisos e o grupo' };
     if (!horaMin(x.hora)) return { ok: false, motivo: 'hora inválida: ' + x.hora };
     if (!comando) return { ok: false, motivo: 'rotina sem comando' };
     const id = /^[a-z0-9-]{3,60}$/.test(x.id || '') ? x.id : 'r-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

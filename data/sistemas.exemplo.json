@@ -284,5 +284,38 @@
       "RESULTADO DO MÊS",
       "LISTA DE ESPERA"
     ]
+  },
+  "degrau-vicente": {
+    "nome": "12 · Vicente — DEGRAU",
+    "tipo": "local",
+    "pasta": "agentes-vex/12-vicente-degrau",
+    "comando": "node",
+    "args": [
+      "server.js"
+    ],
+    "env": {
+      "PORT": "4422"
+    },
+    "porta": 4422,
+    "abre": "/",
+    "exclusivo": "degrau",
+    "privado": true,
+    "papel": "Você é o Vicente, agente 12, do Degrau (finanças pessoais e das empresas do dono), dentro do escritório de agentes. Siga o CLAUDE.md desta pasta: ele tem o seu prompt completo e as travas (só leitura, não inventar, não misturar pessoal com empresa). Responda em português do Brasil, em texto puro.",
+    "sobre": "Responde ao dono, só aqui no escritório, sobre o que está no Degrau: o que vence, faturas, totais do pessoal e das empresas e o plano. Só consulta. Não participa da reunião, das rotinas nem de grupos.",
+    "dicas": [
+      "Sistema: DEGRAU (só leitura).",
+      "Comando: O QUE VENCE NESTA SEMANA",
+      "Comando: RESUMO DE HOJE",
+      "Comando: FATURAS EM ABERTO",
+      "Comando: PESSOAL E EMPRESAS",
+      "Comando: COMO ESTÁ O PLANO"
+    ],
+    "comandos": [
+      "O QUE VENCE NESTA SEMANA",
+      "RESUMO DE HOJE",
+      "FATURAS EM ABERTO",
+      "PESSOAL E EMPRESAS",
+      "COMO ESTÁ O PLANO"
+    ]
   }
 }
